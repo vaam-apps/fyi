@@ -97,5 +97,6 @@ These commands should be wired into CI alongside security tooling:
 ## Where to go next
 
 - Architecture and design: [the arc42](./architecture/README.md).
+- What comes next: [the roadmap](https://github.com/vaam-apps/fyi/blob/main/ROADMAP.md).
 - Charts and deployment: `charts/` for Helm charts of CRUD and Redirect servers.
 - Crate‑specific details: per‑crate `README.md` files under `crates/` (if present).
