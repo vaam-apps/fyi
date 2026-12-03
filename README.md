@@ -56,6 +56,10 @@ At a glance:
 - Coverage (recommended ≥70%): `cargo llvm-cov --workspace --all-features --fail-under-lines 70`.
 - CI (`.github/workflows/ci.yml`) runs lint/format/test on every push/PR.
 
+## Roadmap
+
+What comes next: [ROADMAP.md](ROADMAP.md).
+
 ## Contributing · Licence
 
 MIT, see `LICENSE`.
