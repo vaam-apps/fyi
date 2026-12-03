@@ -14,6 +14,8 @@ export default defineMd3Config({
   description:
     "A tiny, API-only, multi-tenant URL shortener written in Rust.",
   cleanUrls: true,
+  // Pages for agents (*.agent.md) are read in the repository, not on the site.
+  srcExclude: ["**/*.agent.md"],
   lastUpdated: true,
   // A link to a page that does not exist fails the build.
   ignoreDeadLinks: false,
@@ -29,7 +31,7 @@ export default defineMd3Config({
 
     nav: [
       { text: "Developer guide", link: "/README" },
-      { text: "Architecture", link: "/arc42" },
+      { text: "Architecture", link: "/architecture/" },
       { text: "All vaam-apps docs", link: "https://vaam-apps.github.io/vitepress-md3/projects/" },
     ],
 
@@ -39,7 +41,24 @@ export default defineMd3Config({
         items: [
           { text: "Overview", link: "/" },
           { text: "Developer guide", link: "/README" },
-          { text: "Architecture (arc42)", link: "/arc42" },
+          { text: "CLI and config.yaml", link: "/cli-and-config" },
+          { text: "Metrics and observability", link: "/metrics" },
+          { text: "Architecture (arc42)", link: "/architecture/" },
+        ],
+      },
+      {
+        text: "Architecture",
+        collapsed: true,
+        items: [
+          { text: "1. Introduction and goals", link: "/architecture/01-introduction-and-goals" },
+          { text: "2. Constraints", link: "/architecture/02-constraints" },
+          { text: "3. Context and scope", link: "/architecture/03-context-and-scope" },
+          { text: "4. Solution strategy", link: "/architecture/04-solution-strategy" },
+          { text: "5. Building blocks", link: "/architecture/05-building-block-view" },
+          { text: "6. Runtime", link: "/architecture/06-runtime-view" },
+          { text: "7. Deployment", link: "/architecture/07-deployment-view" },
+          { text: "8. Cross-cutting concepts", link: "/architecture/08-crosscutting-concepts" },
+          { text: "12. Glossary", link: "/architecture/12-glossary" },
         ],
       },
     ],

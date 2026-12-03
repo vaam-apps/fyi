@@ -1,0 +1,28 @@
+# 4. Solution Strategy
+
+- **Two backends**:
+  - Redirect server:
+    - Handles only read‑only lookups of short links.
+    - Uses a read‑only Postgres role.
+    - Exposes `/metrics` with basic counters and latency histograms.
+  - CRUD server:
+    - Provides REST endpoints to manage tenants, API keys, and short links.
+    - Uses a read/write Postgres role.
+    - Exposes `/metrics` with HTTP, DB, and per‑tenant metrics.
+- **One CLI**:
+  - `vym-fyi-client` reads a local `config.yaml` containing multiple `clients`.
+  - Each client entry has a name, role, and API key (with optional `$(ENV_VAR)` placeholders).
+  - The CLI chooses a client entry and calls the CRUD API with the appropriate API key.
+- **Multi‑tenancy**:
+  - Each tenant corresponds to a logical client using the system.
+  - All tenant‑scoped data contains a `tenant_id` field.
+  - API keys are bound to tenants and roles; the CRUD server enforces isolation by tenant.
+- **Metrics & observability**:
+  - All main flows are instrumented via OpenTelemetry and exported via OTLP.
+  - `/metrics` exposes Prometheus‑compatible metrics on each server.
+- **Code structure and patterns**:
+  - Facades (`CrudApp`, `RedirectApp`) expose a narrow interface to the rest of each app.
+  - Factories (`RepositoryFactory` + `PgRepositoryFactory`) hand out DB repositories.
+  - Strategies (`ProvidedSlugStrategy`, `GeneratedSlugStrategy`) pick the link-creation flow.
+  - Adapters (`LinkListQueryAdapter` + `QueryParamsBuilder`) translate list inputs into HTTP query params.
+  - Singleton (`HttpClient::global`) supplies a shared HTTP client for callers.

@@ -15,7 +15,7 @@ hero:
       link: /README
     - theme: alt
       text: Architecture
-      link: /arc42
+      link: /architecture/
     - theme: alt
       text: GitHub
       link: https://github.com/vaam-apps/fyi
@@ -39,7 +39,7 @@ understanding how the services fit together.
 
 - [Developer guide](./README.md): local setup, running the services, CLI usage,
   metrics and dashboards.
-- [Architecture (arc42)](./arc42.md): system context, design decisions, and
+- [Architecture (arc42)](./architecture/README.md): system context, design decisions, and
   deployment model.
 
 ## Running the docs locally
