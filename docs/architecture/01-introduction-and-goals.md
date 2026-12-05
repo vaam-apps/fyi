@@ -34,15 +34,15 @@
 - **Cloud native**: ships as two containers with health checks, metrics, and OTLP hooks; ready for K8s/Compose.
 - **Multi‑tenant by design**: API keys are scoped to tenants; master key optional.
 - **Fast path**: redirect service is read‑only and keeps the hot path lean (Axum + Rust async).
-- **DRY patterns**: shared repository factory, app facades, link‑creation strategies, HTTP query adapters, and a singleton HTTP client.
+- **DRY patterns**: shared repository factory, app facades, the CRUD API as a schema with generated clients, and a singleton HTTP client.
 
 ## Comparison with other self‑hosted shorteners
 
 Image sizes measured via `docker manifest inspect` for amd64; features sourced from project docs.
 
-| Project | Stack | Dashboard/UI | API | Cloud‑native story | Image size (amd64) | DB deps | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **vym.fyi (this)** | Rust (Axum) | None (deliberate) | Yes (CRUD API + CLI) | Containers, health, Prometheus `/metrics`, OTLP | ~6.5 MB (redirect) | Postgres | Multi‑tenant keys; read/write vs read‑only roles |
-| Shlink ([shlink.io](https://shlink.io/)) | PHP + RoadRunner | Optional web client | Yes | Docker/K8s friendly, but heavier runtime | ~102 MB (`shlinkio/shlink:latest`) | Postgres/MySQL | Has web UI; broader feature set (tags, visits) |
-| Kutt ([github.com/thedevs-network/kutt](https://github.com/thedevs-network/kutt)) | Node.js | Yes | Yes | Docker image provided | ~109 MB (`kutt/kutt:latest`) | Postgres, Redis | Modern UI, requires Redis |
-| YOURLS ([yourls.org](https://yourls.org/)) | PHP | Yes (admin UI) | Plugins / limited API | Docker images exist | ~186 MB (`yourls:latest`) | MySQL | Mature, plugin ecosystem |
+| Project                                                                           | Stack            | Dashboard/UI        | API                   | Cloud‑native story                              | Image size (amd64)                 | DB deps         | Notes                                            |
+| --------------------------------------------------------------------------------- | ---------------- | ------------------- | --------------------- | ----------------------------------------------- | ---------------------------------- | --------------- | ------------------------------------------------ |
+| **vym.fyi (this)**                                                                | Rust (Axum)      | None (deliberate)   | Yes (CRUD API + CLI)  | Containers, health, Prometheus `/metrics`, OTLP | ~6.5 MB (redirect)                 | Postgres        | Multi‑tenant keys; read/write vs read‑only roles |
+| Shlink ([shlink.io](https://shlink.io/))                                          | PHP + RoadRunner | Optional web client | Yes                   | Docker/K8s friendly, but heavier runtime        | ~102 MB (`shlinkio/shlink:latest`) | Postgres/MySQL  | Has web UI; broader feature set (tags, visits)   |
+| Kutt ([github.com/thedevs-network/kutt](https://github.com/thedevs-network/kutt)) | Node.js          | Yes                 | Yes                   | Docker image provided                           | ~109 MB (`kutt/kutt:latest`)       | Postgres, Redis | Modern UI, requires Redis                        |
+| YOURLS ([yourls.org](https://yourls.org/))                                        | PHP              | Yes (admin UI)      | Plugins / limited API | Docker images exist                             | ~186 MB (`yourls:latest`)          | MySQL           | Mature, plugin ecosystem                         |

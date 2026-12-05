@@ -71,7 +71,7 @@ Server configuration is driven by environment variables, which are defined in de
 
 ## 8.5 Testing & CI
 
-- Unit tests cover helpers (config placeholder resolution, query adapter, HTTP client singleton) and link creation strategies.
+- Unit tests cover helpers (config placeholder resolution, the auth decision, HTTP client singleton); the API itself is tested end to end against a real Postgres (`crates/vym-fyi-server-crud/tests/`).
 - Integration test (`crates/vym-fyi-model/tests/config_flow.rs`) validates end-to-end config/env resolution.
 - Run locally: `cargo test --workspace --all-targets`.
 - Coverage recommendation: `cargo llvm-cov --workspace --all-features --fail-under-lines 70`.

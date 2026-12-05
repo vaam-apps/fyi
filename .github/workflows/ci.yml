@@ -105,6 +105,20 @@ jobs:
       - name: Run cargo clippy
         run: cargo clippy --all-targets --all-features -- -D warnings
 
+  typescript-client:
+    name: TypeScript client
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout
+        with:
+          fetch-depth: "0"
+          persist-credentials: 'false'
+      - name: Generate the client from schema.cstack and type-check it
+        run: ci/typescript-client.sh
+
   tests:
     name: Tests
     runs-on: ubuntu-latest

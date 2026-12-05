@@ -21,6 +21,8 @@ http = "1"
 ipnet.workspace = true
 
 [dev-dependencies]
+vym-fyi-client = { path = "../vym-fyi-client" }
+url = "2"
 http-body-util = "0.1"
 tower = { version = "0.5", features = ["util"] }
 

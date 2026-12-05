@@ -48,7 +48,7 @@ At a glance:
 - Two binaries: CRUD API (read/write DB) and Redirect (read‑only DB).
 - API key auth only; `X-API-Key` or `Authorization: ApiKey …`.
 - Prometheus `/metrics` and OTLP tracing/metrics exposed by both services.
-- Patterns: Facade (`CrudApp`, `RedirectApp`), Factory (`RepositoryFactory` + `PgRepositoryFactory`), Strategy (`ProvidedSlugStrategy` vs `GeneratedSlugStrategy`), Adapter (`LinkListQueryAdapter`), Singleton (`HttpClient::global`).
+- Patterns: Facade (`CrudApp`, `RedirectApp`), Factory (`RepositoryFactory` + `PgRepositoryFactory`), the CRUD API served from a CrateStack schema with generated clients, Singleton (`HttpClient::global`).
 
 ## Testing & coverage
 

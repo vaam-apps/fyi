@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build / typecheck the whole workspace
 cargo check --all-targets --all-features
 
-# Run all tests (needs NO Postgres — every test is a unit test: config resolution, strategy stubs, query adapter, HTTP client)
+# Run all tests (unit tests need NO Postgres; the API tests in crates/vym-fyi-server-crud/tests are #[ignore]d, run them with DATABASE_URL set and `-- --ignored`)
 cargo test --workspace --all-targets
 
 # Run a single test by name (substring match)
