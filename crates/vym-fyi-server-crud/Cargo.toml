@@ -18,5 +18,8 @@ axum.workspace = true
 async-trait.workspace = true
 ipnet.workspace = true
 
+[dev-dependencies]
+serde_json.workspace = true
+
 [dependencies.vym-fyi-model]
 workspace = true

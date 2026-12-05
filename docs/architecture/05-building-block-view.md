@@ -22,7 +22,7 @@ From `Cargo.toml`:
   - Axum HTTP server for CRUD endpoints, for example:
     - `/api/tenants` – create/list tenants.
     - `/api/api-keys` – create/rotate/revoke API keys.
-    - `/api/links` – manage short links.
+    - `/api/links` – create and list short links; `/api/links/{slug}` – update and delete one (target, expiry, tag).
   - Auth middleware:
     - Extracts API key from `X-API-Key` or `Authorization: ApiKey <key>`.
     - Resolves API key to `{tenant_id, role}`.
