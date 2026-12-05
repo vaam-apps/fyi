@@ -123,6 +123,18 @@ jobs:
       - name: helm lint
         run: helm lint "charts/${CHART}"
 
+      # What the API server refuses and `helm lint` does not: a selector that is not in the pod labels, and a volume name that is not a
+      # DNS-1123 label (ci/check-chart-render.py). Rendered twice: the defaults, and with the tenants file mounted (crud's volume).
+      - name: render check (selector labels, volume names)
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet 'pyyaml==6.0.2'
+          python3 ci/check-chart-render.py "charts/${CHART}"
+          if [ "${CHART}" = vym-fyi-server-crud ]; then
+            python3 ci/check-chart-render.py "charts/${CHART}" \
+              --set crud.configMaps.tenants.enabled=true --set crud.persistence.tenants-config.enabled=true
+          fi
+
   # A GHCR path must be lowercase; `github.repository_owner` is not
   # guaranteed to be. Only `publish-chart` needs this, so it is gated the
   # same way that job is rather than running on every PR.
