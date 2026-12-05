@@ -216,7 +216,7 @@ All CLI commands follow the same basic pattern:
 ## HTTP API of the CRUD server
 
 The API is a [CrateStack](https://github.com/cratestack/cratestack) schema, `crates/vym-fyi-server-crud/schema.cstack`
-([ADR 1](architecture/09-architecture-decisions.md)). It answers JSON (the default) and CBOR, by content type.
+([ADR 1](architecture/09-architecture-decisions.md)). It answers JSON and CBOR: JSON unless the request's `Accept` asks for `application/cbor` (a request with no `Accept`, or `*/*`, gets JSON); it reads either by `Content-Type`.
 Every call needs a caller (an API key, or a trusted identity header, see above) and works on the **caller's
 own tenant**: another tenant's slug looks exactly like a slug that does not exist.
 
@@ -230,6 +230,8 @@ own tenant**: another tenant's slug looks exactly like a slug that does not exis
 - `PATCH /api/links/{slug}`: change `targetUrl`, `expiresAt`, `tag` or `isActive`. A field left out stays;
   `null` clears `expiresAt` or `tag`. Answers the link.
 - `DELETE /api/links/{slug}`: delete the link; the slug stops redirecting. Answers an empty body.
+
+`expiresAt` must be in the future on every create and update (a past one is a 400), and a `tag` is trimmed (a blank one clears it) and refused when it holds a control character or is longer than 64 characters.
 
 A link is `{ slug, tenantId, targetUrl, isActive, expiresAt, tag, createdAt }`. After `expiresAt`, or once the
 link is inactive or deleted, the redirect service answers 404 (its answers are cached by clients for up to a
