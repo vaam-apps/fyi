@@ -73,7 +73,6 @@ impl ApiKeyStore {
 /// Facade over core CRUD server components (DB pool, repositories).
 #[derive(Clone)]
 pub struct CrudApp {
-    pool: Pool<Postgres>,
     repos: Arc<dyn RepositoryFactory>,
     pub api_keys: ApiKeyStore,
     /// The trusted upstream identity header mode, when `server.trusted_identity` is configured.
@@ -158,7 +157,6 @@ impl CrudAppBuilder {
             };
 
             Ok(CrudApp {
-                pool,
                 repos,
                 api_keys,
                 trusted_identity,
@@ -168,7 +166,6 @@ impl CrudAppBuilder {
                 "TENANTS_CONFIG_PATH not set; skipping tenant synchronization and API key bindings"
             );
             Ok(CrudApp {
-                pool,
                 repos,
                 api_keys: ApiKeyStore::new(Vec::new()),
                 trusted_identity: None,
@@ -180,10 +177,6 @@ impl CrudAppBuilder {
 impl CrudApp {
     pub fn short_link_repository(&self) -> ShortLinkRepository {
         self.repos.short_link_repo()
-    }
-
-    pub fn db_pool(&self) -> &Pool<Postgres> {
-        &self.pool
     }
 }
 

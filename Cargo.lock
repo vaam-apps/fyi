@@ -3068,6 +3068,7 @@ version = "1.0.3"
 dependencies = [
  "axum",
  "axum-prometheus",
+ "chrono",
  "clap",
  "metrics",
  "once_cell",
@@ -3108,6 +3109,7 @@ dependencies = [
  "ipnet",
  "mimalloc",
  "serde",
+ "serde_json",
  "sqlx",
  "tokio",
  "tracing",
