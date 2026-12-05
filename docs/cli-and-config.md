@@ -48,6 +48,55 @@ export CLIENT_A_SECRET="client-a-key"
 export CLIENT_B_SECRET="client-b-key"
 ```
 
+### Trusted upstream identity header (optional)
+
+By default a caller of the CRUD server proves who it is with an API key. A deployment that already
+has a proxy or gateway in front of the server, one that authenticates callers and writes the
+caller's identity into a request header, can let the server trust that header instead, so a service
+needs no key of its own. Add a `trusted_identity` section under `server`:
+
+```yaml
+server:
+  base_url: http://localhost:8000
+  trusted_identity:
+    header: x-edge-sub            # the header the proxy sets
+    trusted_networks:             # only peers inside these CIDR blocks are believed
+      - 10.0.0.0/8
+      - fd00::/8
+    identities:                   # header value -> tenant (a key of `clients`)
+      "svc:downloads": client-a
+      "svc:reports": client-b
+
+clients:
+  client-a: { name: client-a, api_key: "$(CLIENT_A_SECRET)" }
+  client-b: { name: client-b, api_key: "$(CLIENT_B_SECRET)" }
+```
+
+How a request is decided:
+
+1. A request with an API key is judged by the key alone, as before. A wrong key is refused (403); the
+   header does not rescue it.
+2. A request without a key is judged by the header, only when `trusted_identity` is configured:
+   - no header, or an empty one: 401;
+   - the TCP peer is outside `trusted_networks` (or its address is unknown): 401, and the header is ignored;
+   - the peer is inside and the value is a key of `identities`: the request acts as that tenant;
+   - the peer is inside and the value is not listed: 403.
+3. An identity never gets the master scope: it is always one tenant.
+
+The server refuses to start when the section is unusable: a header name that is not valid, or that is
+`authorization`, `x-api-key` or `x-client-id`; an empty `trusted_networks`; an entry that is not a CIDR
+block; an empty `identities`; or an identity whose tenant is not a key of `clients`. The value is matched
+exactly, and an IPv4 peer that arrives mapped into IPv6 is matched as IPv4.
+
+::: warning Enable this only behind a proxy that strips the header
+The server cannot tell a header written by your proxy from one written by a client. Turn the mode on
+only when every request reaches the server through a proxy that **removes this header from traffic
+coming from outside** and sets it itself for authenticated callers. `trusted_networks` is a second
+line of defence (a client that reaches the server directly, from an address you did not list, is not
+believed), not a replacement: a client inside a listed network can claim any identity. Keep the
+server's port closed to everything else, for example with a network policy.
+:::
+
 ### How the tenants file is used
 
 - In Docker, the CRUD server uses `.docker/tenants.yaml` (mounted as `/config/tenants.yaml` in `compose.yaml`) as its tenant configuration file.
