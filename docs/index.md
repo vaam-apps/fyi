@@ -56,10 +56,11 @@ pnpm build # static site in docs/.vitepress/dist
 
 ## Design patterns in the app layer
 
-- Strategy: `ProvidedSlugStrategy` and `GeneratedSlugStrategy` choose how slugs
-  are created in `crates/vym-fyi-server-crud/src/handlers/links.rs`.
+- Schema-served API: CrateStack generates the CRUD routes from
+  `crates/vym-fyi-server-crud/schema.cstack`; the `shorten` procedure picks a slug
+  when the caller gives none.
 - Facade: `CrudApp` and `RedirectApp` wrap the DB pool, repository factory, and
-  API-key state (`crates/vym-fyi-server-crud/src/app.rs`,
+  auth provider (`crates/vym-fyi-server-crud/src/app.rs`,
   `crates/vym-fyi-server-redirect/src/app.rs`).
 - Factory: `PgRepositoryFactory` implements the `RepositoryFactory` interface to
   provide database-backed repositories

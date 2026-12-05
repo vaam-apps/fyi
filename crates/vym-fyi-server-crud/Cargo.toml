@@ -7,19 +7,22 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
+# The schema macro emits `::cratestack::*` paths, so the facade is aliased to `cratestack`.
+cratestack = { package = "cratestack-pg", version = "0.22.0" }
 tokio.workspace = true
 tracing.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 mimalloc.workspace = true
 sqlx.workspace = true
 uuid.workspace = true
-chrono.workspace = true
 axum.workspace = true
-async-trait.workspace = true
+http = "1"
 ipnet.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
 
 [dependencies.vym-fyi-model]
 workspace = true

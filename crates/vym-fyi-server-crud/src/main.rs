@@ -1,10 +1,4 @@
-use crate::app::{CrudApp, CrudAppBuilder};
-use crate::handlers::health::health;
-use crate::handlers::links::{create_link, delete_link, list_links, update_link};
-use axum::{
-    Router, middleware,
-    routing::{get, patch, post},
-};
+use axum::{middleware, routing::get};
 use mimalloc::MiMalloc;
 use std::net::SocketAddr;
 use tokio::net::TcpListener;
@@ -15,11 +9,7 @@ use vym_fyi_model::services::config::bind_addr_from_env;
 use vym_fyi_model::services::logging::setup_logging;
 use vym_fyi_model::services::static_assets;
 
-mod app;
-mod auth;
-mod handlers;
-mod models;
-mod trusted_identity;
+use vym_fyi_server_crud::app::{CrudApp, CrudAppBuilder};
 
 #[global_allocator]
 static GLOBAL: MiMalloc = MiMalloc;
@@ -39,17 +29,13 @@ async fn main() -> AppResult<()> {
     let (prometheus_layer, prometheus_handle) = prometheus_layer_default();
     let metrics_handle = prometheus_handle.clone();
 
-    let router = Router::new()
-        .route("/health", get(health))
-        .route("/api/links", post(create_link).get(list_links))
-        .route("/api/links/{slug}", patch(update_link).delete(delete_link));
+    let router = app.router();
 
     let router = static_assets::attach_static_routes(router)
         .route(
             "/metrics",
             get(move || async move { metrics_handle.render() }),
         )
-        .with_state(app.clone())
         .layer(prometheus_layer)
         .layer(middleware::from_fn(record_ip_metrics));
 
