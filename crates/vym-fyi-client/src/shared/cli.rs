@@ -30,54 +30,76 @@ pub enum Command {
     /// Check connectivity to the CRUD server using the selected client.
     Ping,
 
-    /// Create a new short link (slug -> target URL).
+    /// Create a short link; the server picks the slug when none is given.
     LinksCreate {
-        /// Optional slug part of the short URL (e.g. 'promo-2025').
-        /// If omitted, the server will generate a random slug.
+        /// Optional slug part of the short URL (e.g. 'promo-2025'). A slug that is taken is a conflict.
         #[arg(long)]
         slug: Option<String>,
 
         /// Target URL that the slug should redirect to.
         #[arg(long)]
         target: String,
+
+        /// The link stops redirecting after this instant (RFC 3339, e.g. 2030-01-01T00:00:00Z).
+        #[arg(long = "expires-at")]
+        expires_at: Option<String>,
+
+        /// A label of your own (at most 64 characters), to find your links by.
+        #[arg(long)]
+        tag: Option<String>,
     },
 
-    /// List short links visible to this client (with optional filters).
+    /// List your short links, newest first, with optional filters.
     LinksList {
-        /// Page number (1-based).
+        /// The most links to return.
         #[arg(long)]
-        page: Option<u32>,
+        limit: Option<u32>,
 
-        /// Items per page (default 20, max 100).
-        #[arg(long = "per-page")]
-        per_page: Option<u32>,
-
-        /// Filter by exact slug.
+        /// How many links to skip.
         #[arg(long)]
-        slug: Option<String>,
+        offset: Option<u32>,
 
-        /// Filter by target URL containing this substring (case-insensitive).
-        #[arg(long = "target-contains")]
-        target_contains: Option<String>,
+        /// Only links with exactly this tag.
+        #[arg(long)]
+        tag: Option<String>,
 
-        /// Filter by active status.
+        /// Only active (true) or deactivated (false) links.
         #[arg(long)]
         active: Option<bool>,
+    },
 
-        /// Only include links created before this timestamp (RFC3339, e.g. 2025-01-01T00:00:00Z).
-        #[arg(long = "created-before")]
-        created_before: Option<String>,
+    /// Change a link's target, expiry, tag or active flag. A flag left out stays as it is.
+    LinksUpdate {
+        /// The slug of the link to change.
+        #[arg(long)]
+        slug: String,
 
-        /// Only include links created after this timestamp (RFC3339).
-        #[arg(long = "created-after")]
-        created_after: Option<String>,
+        #[arg(long)]
+        target: Option<String>,
 
-        /// Only include links expiring before this timestamp (RFC3339).
-        #[arg(long = "expires-before")]
-        expires_before: Option<String>,
+        /// A new expiry (RFC 3339).
+        #[arg(long = "expires-at", conflicts_with = "no_expiry")]
+        expires_at: Option<String>,
 
-        /// Only include links expiring after this timestamp (RFC3339).
-        #[arg(long = "expires-after")]
-        expires_after: Option<String>,
+        /// Remove the expiry: the link never expires.
+        #[arg(long = "no-expiry")]
+        no_expiry: bool,
+
+        #[arg(long, conflicts_with = "clear_tag")]
+        tag: Option<String>,
+
+        /// Remove the tag.
+        #[arg(long = "clear-tag")]
+        clear_tag: bool,
+
+        #[arg(long)]
+        active: Option<bool>,
+    },
+
+    /// Delete a link: its slug stops redirecting.
+    LinksDelete {
+        /// The slug of the link to delete.
+        #[arg(long)]
+        slug: String,
     },
 }

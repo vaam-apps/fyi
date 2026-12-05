@@ -78,7 +78,11 @@ async fn call(
     uri: &str,
     body: Option<Value>,
 ) -> (StatusCode, Value) {
-    let mut request = Request::builder().method(method).uri(uri);
+    // The server answers JSON or CBOR by content type; ask for JSON, as curl would.
+    let mut request = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("accept", "application/json");
     let mut peer: SocketAddr = "10.0.0.5:4000".parse().unwrap();
     match caller {
         As::Key(key, client) => {

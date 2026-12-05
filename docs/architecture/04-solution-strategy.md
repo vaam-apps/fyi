@@ -24,5 +24,5 @@
   - Facades (`CrudApp`, `RedirectApp`) expose a narrow interface to the rest of each app.
   - Factories (`RepositoryFactory` + `PgRepositoryFactory`) hand out DB repositories.
   - The CRUD API is a CrateStack schema (`schema.cstack`): the routes, the policies that isolate tenants, and the Rust and TypeScript clients are generated from it, not written by hand ([ADR 1](09-architecture-decisions.md)).
-  - Adapters (`LinkListQueryAdapter` + `QueryParamsBuilder`) translate list inputs into HTTP query params.
+  - The Rust and TypeScript clients are generated from the same schema, so a client cannot drift from the server.
   - Singleton (`HttpClient::global`) supplies a shared HTTP client for callers.

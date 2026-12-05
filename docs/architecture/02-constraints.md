@@ -11,4 +11,4 @@
 - **Deployment**:
   - Docker multi‑stage build via the root `Dockerfile` (targets `crud`, `redirect`, `healthcheck`).
   - Kubernetes deployment via Helm charts per server.
- - **Design patterns**: shared factory + facade for DB access, strategies for link creation, adapters for HTTP query parameters, and a singleton HTTP client to keep HTTP consumers DRY.
+ - **Design patterns**: shared factory + facade for DB access, a CrateStack schema for the CRUD API with generated clients, and a singleton HTTP client to keep HTTP consumers DRY.
