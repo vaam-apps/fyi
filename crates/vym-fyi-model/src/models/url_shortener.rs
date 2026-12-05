@@ -71,6 +71,27 @@ pub struct ServerSection {
     /// Optional master API key for administrative operations.
     /// Can contain env placeholders like "$(MASTER_API_KEY)".
     pub master_api_key: Option<String>,
+    /// Optional: accept a caller identity that an upstream proxy puts in a header, from the
+    /// networks listed there, as an alternative to API keys. Only the CRUD server reads it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trusted_identity: Option<TrustedIdentitySection>,
+}
+
+/// The "trusted upstream identity header" mode of the CRUD server.
+///
+/// A gateway or proxy in front of the server authenticates the caller and writes its identity into
+/// a header. The server believes that header only when the TCP peer is inside `trusted_networks`,
+/// and maps the identity to a tenant (a key of `clients`). **Enable this only behind a proxy that
+/// removes the header from outside traffic**: the peer check is the second line, not the first.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TrustedIdentitySection {
+    /// Name of the header that carries the identity, for example `x-edge-sub`.
+    pub header: String,
+    /// CIDR blocks whose peers may set the header, for example `10.0.0.0/8`. Must not be empty.
+    pub trusted_networks: Vec<String>,
+    /// Header value to tenant: each value is the identity the proxy sets (for example
+    /// `svc:downloads`), each tenant is a key of `clients`.
+    pub identities: HashMap<String, String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

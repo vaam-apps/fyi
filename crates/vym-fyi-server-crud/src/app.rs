@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::trusted_identity::TrustedIdentity;
 use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
 use tracing::{info, warn};
 use uuid::Uuid;
@@ -75,6 +76,8 @@ pub struct CrudApp {
     pool: Pool<Postgres>,
     repos: Arc<dyn RepositoryFactory>,
     pub api_keys: ApiKeyStore,
+    /// The trusted upstream identity header mode, when `server.trusted_identity` is configured.
+    pub trusted_identity: Option<Arc<TrustedIdentity>>,
 }
 
 /// Builder for `CrudApp` (builder pattern).
@@ -139,10 +142,26 @@ impl CrudAppBuilder {
             // Build in-memory API key bindings from config using tenant ids.
             let api_keys = build_api_key_bindings(&config, &tenant_map)?;
 
+            // Optional trusted upstream identity header mode (validated against the tenants).
+            let trusted_identity = match &config.server.trusted_identity {
+                Some(section) => {
+                    let identity = TrustedIdentity::from_config(section, &tenant_map)?;
+                    info!(
+                        "trusted identity header enabled: header={} networks={} identities={}",
+                        identity.header(),
+                        section.trusted_networks.len(),
+                        section.identities.len()
+                    );
+                    Some(Arc::new(identity))
+                }
+                None => None,
+            };
+
             Ok(CrudApp {
                 pool,
                 repos,
                 api_keys,
+                trusted_identity,
             })
         } else {
             warn!(
@@ -152,6 +171,7 @@ impl CrudAppBuilder {
                 pool,
                 repos,
                 api_keys: ApiKeyStore::new(Vec::new()),
+                trusted_identity: None,
             })
         }
     }
