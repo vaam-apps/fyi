@@ -23,6 +23,15 @@ impl ProcedureRegistry for Procedures {
         _authorized: schema::procedures::shorten::Authorized,
     ) -> Result<Link, CratestackError> {
         let input = args.args;
+        // An expiry that has passed would make a dead link: refuse it rather than create it.
+        if input
+            .expiresAt
+            .is_some_and(|at| at <= cratestack::DateTime::now())
+        {
+            return Err(CratestackError::Validation(
+                "expiresAt must be in the future".to_owned(),
+            ));
+        }
         let given = input
             .slug
             .as_deref()

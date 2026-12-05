@@ -23,7 +23,7 @@ model Link {
   // After this instant the redirect answers 404. Null: never expires.
   expiresAt DateTime? @map("expires_at")
   // A label the caller chooses, to find its own links by.
-  tag       String?
+  tag       String?   @length(max: 64)
   createdAt DateTime  @map("created_at") @default(dbgenerated()) @readonly
 
   @@map("short_links")
@@ -38,8 +38,9 @@ type ShortenInput {
   // Omitted or empty: the server picks a short random slug.
   slug      String?
   targetUrl String
+  // Must be in the future.
   expiresAt DateTime?
-  tag       String?
+  tag       String?   @length(max: 64)
 }
 
 // Create a link and let the server choose the slug when the caller gives none.

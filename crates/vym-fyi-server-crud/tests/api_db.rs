@@ -240,8 +240,10 @@ async fn update_changes_what_it_names_and_delete_stops_the_redirect(pool: Pool<P
 #[ignore = "needs DATABASE_URL"]
 async fn an_expired_or_deactivated_link_does_not_redirect(pool: Pool<Postgres>) {
     let f = fixture(pool).await;
+    // `shorten` refuses a past expiry, so the already-expired link is made through the model route.
     let old = json!({ "slug": "old", "targetUrl": "https://example.com/old", "expiresAt": "2001-01-01T00:00:00Z" });
-    shorten(&f.app, a(), old).await;
+    let (status, body) = call(&f.app, a(), Method::POST, "/api/links", Some(old)).await;
+    assert!(status.is_success(), "{status} {body}");
     let off = json!({ "slug": "off", "targetUrl": "https://example.com/off" });
     shorten(&f.app, a(), off).await;
     let patch = Some(json!({ "isActive": false }));
@@ -250,6 +252,26 @@ async fn an_expired_or_deactivated_link_does_not_redirect(pool: Pool<Postgres>) 
     let repo = ShortLinkRepository::new(f.pool.clone());
     assert_eq!(repo.resolve("old").await.unwrap(), None, "expired");
     assert_eq!(repo.resolve("off").await.unwrap(), None, "inactive");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn shorten_refuses_a_past_expiry_and_a_long_tag(pool: Pool<Postgres>) {
+    let f = fixture(pool).await;
+    let past = json!({ "targetUrl": "https://example.com/x", "expiresAt": "2001-01-01T00:00:00Z" });
+    let (status, _) = shorten(&f.app, a(), past).await;
+    assert!(
+        status.is_client_error(),
+        "a past expiry is refused: {status}"
+    );
+    let long = json!({ "targetUrl": "https://example.com/x", "tag": "t".repeat(65) });
+    let (status, _) = shorten(&f.app, a(), long).await;
+    assert!(
+        status.is_client_error(),
+        "a tag over 64 characters is refused: {status}"
+    );
+    let (_, listed) = call(&f.app, a(), Method::GET, "/api/links", None).await;
+    assert_eq!(count(&listed), Some(0), "nothing was created: {listed}");
 }
 
 #[sqlx::test(migrations = "./migrations")]
