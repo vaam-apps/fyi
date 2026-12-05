@@ -19,6 +19,7 @@ mod app;
 mod auth;
 mod handlers;
 mod models;
+mod trusted_identity;
 
 #[global_allocator]
 static GLOBAL: MiMalloc = MiMalloc;
