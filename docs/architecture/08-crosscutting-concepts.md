@@ -3,9 +3,14 @@
 ## 8.1 Authentication & Authorization
 
 - Authentication:
-  - API keys are the only auth mechanism.
+  - API keys are the default auth mechanism.
   - Clients send `X-API-Key: <key>` or `Authorization: ApiKey <key>`.
   - CRUD server stores only hashes of API keys in Postgres.
+  - Optionally, a trusted upstream identity header: a proxy in front of the server authenticates the
+    caller and sets a header, which the CRUD server believes only from peers inside configured CIDR
+    blocks and maps to a tenant (`server.trusted_identity`, see [the config guide](../cli-and-config.md)).
+    An API key, when sent, is judged alone. It must only be enabled behind a proxy that strips the
+    header from outside traffic.
 - Authorization:
   - Each API key is associated with a `tenant_id` and a `role`.
   - Minimal roles:

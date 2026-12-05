@@ -21,3 +21,14 @@ clients:
     #   export CLIENT_B_SECRET="client-b-key"
     api_key: "$(CLIENT_B_SECRET)"
     role: url
+
+# Optional: believe an identity header that a proxy in front of the CRUD server sets, instead of an
+# API key, from peers inside these networks. Enable it only behind a proxy that strips the header
+# from outside traffic (docs/cli-and-config.md, "Trusted upstream identity header").
+#
+#  server:
+#    trusted_identity:
+#      header: x-edge-sub
+#      trusted_networks: ["10.0.0.0/8"]
+#      identities:
+#        "svc:downloads": client-a

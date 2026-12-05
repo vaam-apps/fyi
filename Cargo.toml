@@ -33,6 +33,7 @@ rand_core = "0.9"
 clap = { version = "4", features = ["derive", "env"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio-rustls", "postgres", "macros", "migrate", "uuid", "chrono"] }
 uuid = { version = "1", features = ["v4", "serde"] }
+ipnet = "2"
 chrono = { version = "0.4", features = ["serde", "clock"] }
 
 tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
