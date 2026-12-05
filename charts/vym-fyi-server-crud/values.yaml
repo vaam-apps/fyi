@@ -13,17 +13,19 @@ crud:
       type: deployment
       replicas: 1
       pod:
+        # Not `app.kubernetes.io/name`: the chart sets that one itself, to what the Deployment's selector says (the release's name),
+        # and a different value here made the API server refuse the Deployment (the selector did not match the template's labels).
         labels:
-          app.kubernetes.io/name: vym-fyi-server-crud
+          app.kubernetes.io/component: crud
         affinity:
           podAntiAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
               - labelSelector:
                   matchExpressions:
-                    - key: app.kubernetes.io/name
+                    - key: app.kubernetes.io/component
                       operator: In
                       values:
-                        - vym-fyi-server-crud
+                        - crud
                 topologyKey: kubernetes.io/hostname
       labels:
         app.kubernetes.io/component: crud
@@ -136,7 +138,8 @@ crud:
               role: admin
 
   persistence:
-    tenantsConfig:
+    # Lower case: the key becomes the volume's name, which must be a DNS-1123 label (`tenantsConfig` was refused).
+    tenants-config:
       enabled: false
       type: configMap
       identifier: tenants

@@ -13,17 +13,19 @@ redirect:
       type: deployment
       replicas: 1
       pod:
+        # Not `app.kubernetes.io/name`: the chart sets that one itself, to what the Deployment's selector says (the release's name),
+        # and a different value here made the API server refuse the Deployment (the selector did not match the template's labels).
         labels:
-          app.kubernetes.io/name: vym-fyi-server-redirect
+          app.kubernetes.io/component: redirect
         affinity:
           podAntiAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
               - labelSelector:
                   matchExpressions:
-                    - key: app.kubernetes.io/name
+                    - key: app.kubernetes.io/component
                       operator: In
                       values:
-                        - vym-fyi-server-redirect
+                        - redirect
                 topologyKey: kubernetes.io/hostname
       labels:
         app.kubernetes.io/component: redirect
