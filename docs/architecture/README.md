@@ -22,6 +22,7 @@ The services are packaged as containers and deployed on Kubernetes using the exi
 | [06-runtime-view.md](06-runtime-view.md) | 6. Runtime View |
 | [07-deployment-view.md](07-deployment-view.md) | 7. Deployment View |
 | [08-crosscutting-concepts.md](08-crosscutting-concepts.md) | 8. Cross‑Cutting Concepts |
+| [09-architecture-decisions.md](09-architecture-decisions.md) | 9. Architecture Decisions |
 | [12-glossary.md](12-glossary.md) | 12. Glossary |
 
-The repository has no architecture decision record, so there is no section on decisions. The glossary, section 9 in the earlier single page, is file 12, as in the arc42 template.
+The decisions are in section 9, one record each. The glossary, section 9 in the earlier single page, is file 12, as in the arc42 template.

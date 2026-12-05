@@ -1,11 +1,11 @@
-use crate::app::{ApiKeyStore, CrudApp};
+use crate::app::ApiKeyStore;
 use crate::trusted_identity::{IdentityOutcome, TrustedIdentity};
-use axum::{
-    extract::{ConnectInfo, FromRequestParts},
-    http::{HeaderMap, StatusCode, request::Parts},
-};
-use std::future::ready;
+use axum::extract::ConnectInfo;
+use cratestack::{AuthProvider, CratestackContext, CratestackError, RequestContext, Value};
+use http::{HeaderMap, StatusCode};
+use std::future::{Future, ready};
 use std::net::{IpAddr, SocketAddr};
+use std::sync::Arc;
 use tracing::{debug, warn};
 
 /// Extracted information about the caller: who they are, from an API key or from the identity a
@@ -81,23 +81,55 @@ pub fn authenticate(
     }
 }
 
-impl FromRequestParts<CrudApp> for ApiKeyAuth {
-    type Rejection = StatusCode;
+/// The auth provider handed to the generated routes: API keys, and the trusted identity header when
+/// it is configured.
+#[derive(Clone)]
+pub struct FyiAuth {
+    api_keys: ApiKeyStore,
+    trusted_identity: Option<Arc<TrustedIdentity>>,
+}
 
-    fn from_request_parts(
-        parts: &mut Parts,
-        state: &CrudApp,
-    ) -> impl std::future::Future<Output = Result<Self, Self::Rejection>> + Send {
-        let peer = parts
+impl FyiAuth {
+    pub fn new(api_keys: ApiKeyStore, trusted_identity: Option<Arc<TrustedIdentity>>) -> Self {
+        Self {
+            api_keys,
+            trusted_identity,
+        }
+    }
+}
+
+/// The `auth()` fields the schema's policies read: `tenantId` (absent for the master key) and `isMaster`.
+fn context_of(auth: &ApiKeyAuth) -> CratestackContext {
+    let mut fields = vec![("isMaster".to_string(), Value::Bool(auth.is_master))];
+    if let Some(tenant_id) = auth.tenant_id {
+        fields.push(("tenantId".to_string(), Value::String(tenant_id.to_string())));
+    }
+    CratestackContext::authenticated(fields)
+}
+
+impl AuthProvider for FyiAuth {
+    type Error = CratestackError;
+
+    fn authenticate(
+        &self,
+        request: &RequestContext<'_>,
+    ) -> impl Future<Output = Result<CratestackContext, Self::Error>> + Send {
+        let peer = request
             .extensions
             .get::<ConnectInfo<SocketAddr>>()
             .map(|ConnectInfo(addr)| addr.ip());
-        ready(authenticate(
-            &parts.headers,
+        let result = authenticate(
+            request.headers,
             peer,
-            &state.api_keys,
-            state.trusted_identity.as_deref(),
-        ))
+            &self.api_keys,
+            self.trusted_identity.as_deref(),
+        )
+        .map(|auth| context_of(&auth))
+        .map_err(|status| match status {
+            StatusCode::FORBIDDEN => CratestackError::Forbidden("not allowed".into()),
+            _ => CratestackError::Unauthorized("no valid credential".into()),
+        });
+        ready(result)
     }
 }
 

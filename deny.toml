@@ -10,7 +10,15 @@ allow = [
     "EUPL-1.2",
     "BSD-3-Clause",
     "GPL-3.0",
-    "CDLA-Permissive-2.0"
+    "CDLA-Permissive-2.0",
+    # BlueOak-1.0.0: `minicbor` and `minicbor-serde`, the CBOR codec of CrateStack (which serves the
+    # CRUD API, docs/architecture/09-architecture-decisions.md, ADR 1). A permissive licence.
+    # Approved by the maintainer on 2026-12-05: "Yes, add BlueOak-1.0.0 to the allowed licences".
+    "BlueOak-1.0.0",
+    # Apache-2.0 WITH LLVM-exception: `ar_archive_writer`, a build dependency of CrateStack's graph.
+    # Apache-2.0 with an exception that only loosens it for compiled output.
+    # Approved by the maintainer on 2026-12-05: "Yes, allow LLVM-exception".
+    "Apache-2.0 WITH LLVM-exception",
 ]
 
 # No [advisories] ignore entries as of 2026-09-18.

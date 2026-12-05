@@ -29,7 +29,7 @@ From `Cargo.toml`:
   - Enforces role‑based permissions (e.g. `admin` vs `url` role).
   - Uses a read/write Postgres connection.
   - Emits HTTP and DB metrics and traces; exposes `/metrics`.
-  - Patterns: Facade (`CrudApp`), Factory (`RepositoryFactory` + `PgRepositoryFactory`), Strategy (`ProvidedSlugStrategy` vs `GeneratedSlugStrategy`), Adapter (shared `LinkListQueryAdapter` for list queries).
+  - Patterns: Facade (`CrudApp`), Factory (`RepositoryFactory` + `PgRepositoryFactory`), the generated `Link` routes and the `shorten` procedure (`schema.cstack`, `src/procedures.rs`), Adapter (shared `LinkListQueryAdapter` for list queries, until the clients are generated).
 
 - **vym-fyi-client**
   - CLI binary using `clap`.

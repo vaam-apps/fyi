@@ -2,6 +2,10 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::auth::FyiAuth;
+use crate::handlers::health::health;
+use crate::procedures::Procedures;
+use crate::schema;
 use crate::trusted_identity::TrustedIdentity;
 use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
 use tracing::{info, warn};
@@ -9,9 +13,7 @@ use uuid::Uuid;
 use vym_fyi_model::models::errors::AppResult;
 use vym_fyi_model::models::url_shortener::ClientConfig;
 use vym_fyi_model::services::config::{load_client_config, resolve_env_placeholders};
-use vym_fyi_model::services::repos::{
-    PgRepositoryFactory, RepositoryFactory, ShortLinkRepository, TenantRepository,
-};
+use vym_fyi_model::services::repos::{PgRepositoryFactory, RepositoryFactory, TenantRepository};
 
 /// Simple in-memory representation of an API key binding derived from the tenants config.
 #[derive(Clone)]
@@ -70,13 +72,14 @@ impl ApiKeyStore {
     }
 }
 
-/// Facade over core CRUD server components (DB pool, repositories).
+/// The largest request body the API accepts.
+const BODY_LIMIT_BYTES: usize = 1024 * 1024;
+
+/// Facade over the CRUD server: the generated `Cratestack` handle and the auth provider.
 #[derive(Clone)]
 pub struct CrudApp {
-    repos: Arc<dyn RepositoryFactory>,
-    pub api_keys: ApiKeyStore,
-    /// The trusted upstream identity header mode, when `server.trusted_identity` is configured.
-    pub trusted_identity: Option<Arc<TrustedIdentity>>,
+    cratestack: schema::Cratestack,
+    auth: FyiAuth,
 }
 
 /// Builder for `CrudApp` (builder pattern).
@@ -156,27 +159,50 @@ impl CrudAppBuilder {
                 None => None,
             };
 
-            Ok(CrudApp {
-                repos,
-                api_keys,
-                trusted_identity,
-            })
+            Ok(CrudApp::new(
+                &pool,
+                FyiAuth::new(api_keys, trusted_identity),
+            ))
         } else {
             warn!(
                 "TENANTS_CONFIG_PATH not set; skipping tenant synchronization and API key bindings"
             );
-            Ok(CrudApp {
-                repos,
-                api_keys: ApiKeyStore::new(Vec::new()),
-                trusted_identity: None,
-            })
+            Ok(CrudApp::new(
+                &pool,
+                FyiAuth::new(ApiKeyStore::new(Vec::new()), None),
+            ))
         }
     }
 }
 
 impl CrudApp {
-    pub fn short_link_repository(&self) -> ShortLinkRepository {
-        self.repos.short_link_repo()
+    /// The app over `pool`, authenticating callers with `auth`.
+    pub fn new(pool: &Pool<Postgres>, auth: FyiAuth) -> Self {
+        Self {
+            cratestack: schema::Cratestack::builder(pool.clone()).build(),
+            auth,
+        }
+    }
+
+    /// The generated routes (`/links`, `/links/{slug}`, the `shorten` procedure), in JSON or CBOR.
+    pub fn api_router(&self) -> axum::Router {
+        schema::axum::router(
+            self.cratestack.clone(),
+            Procedures,
+            (),
+            // JSON for curl and the TypeScript client, CBOR for the Rust client: one is picked per request
+            // by its content type.
+            cratestack::CodecSet::new(cratestack::JsonCodec, cratestack::CborCodec),
+            self.auth.clone(),
+            BODY_LIMIT_BYTES,
+        )
+    }
+
+    /// The whole service: `/health` and the API under `/api`.
+    pub fn router(&self) -> axum::Router {
+        axum::Router::new()
+            .route("/health", axum::routing::get(health))
+            .nest("/api", self.api_router())
     }
 }
 

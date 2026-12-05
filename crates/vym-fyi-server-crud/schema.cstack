@@ -1,0 +1,49 @@
+// The CRUD API of vym.fyi, served by CrateStack. The redirect service reads the same table with a
+// plain query of its own and is not part of this schema.
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+// Who is calling: one tenant, or the master key (which reads every tenant's links and writes none).
+auth Caller {
+  tenantId String?
+  isMaster Boolean
+}
+
+// `short_links` is the table the service has always had: `@@map` and `@map` adopt it as it is.
+model Link {
+  slug      String    @id
+  // The tenant, as text (`tenant_ref`): a trigger keeps the table's uuid `tenant_id`, and its foreign
+  // key to `tenants`, in step.
+  tenantId  String    @map("tenant_ref") @default(auth().tenantId) @readonly
+  targetUrl String    @map("target_url")
+  isActive  Boolean   @map("is_active") @default(true)
+  // After this instant the redirect answers 404. Null: never expires.
+  expiresAt DateTime? @map("expires_at")
+  // A label the caller chooses, to find its own links by.
+  tag       String?   @length(max: 64)
+  createdAt DateTime  @map("created_at") @default(dbgenerated()) @readonly
+
+  @@map("short_links")
+  @@allow("create", auth().isMaster == false)
+  @@allow("read", auth().isMaster == true)
+  @@allow("read", tenantId == auth().tenantId)
+  @@allow("update", tenantId == auth().tenantId)
+  @@allow("delete", tenantId == auth().tenantId)
+}
+
+type ShortenInput {
+  // Omitted or empty: the server picks a short random slug.
+  slug      String?
+  targetUrl String
+  // Must be in the future.
+  expiresAt DateTime?
+  tag       String?   @length(max: 64)
+}
+
+// Create a link and let the server choose the slug when the caller gives none.
+// The model's create policy decides who may create (a tenant, not the master key).
+mutation procedure shorten(args: ShortenInput): Link
+  @allow(auth() != null)
