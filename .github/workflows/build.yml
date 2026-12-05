@@ -85,6 +85,10 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=latest${{ matrix.suffix }},enable={{is_default_branch}}
+            # A release tag (v2.0.0) is published as 2.0.0 and 2.0: gitops pins `<version>@<digest>`, and the charts' image tag
+            # defaults to the release. Without these a tag build carried only commit tags (v2.0.0 had no 2.0.0 image).
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
             type=raw,value={{branch}}
             type=schedule,pattern={{date 'YYYYMMDD-hhmmss' tz='Europe/Berlin'}}
             type=sha,format=long
