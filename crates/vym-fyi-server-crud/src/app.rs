@@ -184,13 +184,15 @@ impl CrudApp {
         }
     }
 
-    /// The generated routes (`/links`, `/links/{slug}`, the `shorten` procedure), JSON on the wire.
+    /// The generated routes (`/links`, `/links/{slug}`, the `shorten` procedure), in JSON or CBOR.
     pub fn api_router(&self) -> axum::Router {
         schema::axum::router(
             self.cratestack.clone(),
             Procedures,
             (),
-            cratestack::JsonCodec,
+            // JSON for curl and the TypeScript client, CBOR for the Rust client: one is picked per request
+            // by its content type.
+            cratestack::CodecSet::new(cratestack::JsonCodec, cratestack::CborCodec),
             self.auth.clone(),
             BODY_LIMIT_BYTES,
         )
