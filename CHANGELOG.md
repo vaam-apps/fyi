@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2](https://github.com/vaam-apps/fyi/compare/v2.0.1...v2.0.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **charts:** match the pods' name label to the selector and name the volume in lower case ([#207](https://github.com/vaam-apps/fyi/issues/207)) ([206654c](https://github.com/vaam-apps/fyi/commit/206654ca86ff2d10d9b600637a9505a26b50412a))
+* **charts:** match the pods' name label to the selector, name the volume in lower case, and check both in CI ([206654c](https://github.com/vaam-apps/fyi/commit/206654ca86ff2d10d9b600637a9505a26b50412a))
+
 ## [2.0.1](https://github.com/vaam-apps/fyi/compare/v2.0.0...v2.0.1) (2026-12-05)
 
 
