@@ -9,7 +9,7 @@ authors.workspace = true
 [dependencies]
 # The generated Rust client: `include_client_schema!` reads the CRUD server's schema.
 cratestack = { package = "cratestack-client", version = "0.22.0" }
-async-trait = "0.1"
+async-trait.workspace = true
 url = "2"
 tokio.workspace = true
 log.workspace = true

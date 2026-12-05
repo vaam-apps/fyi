@@ -220,14 +220,16 @@ The API is a [CrateStack](https://github.com/cratestack/cratestack) schema, `cra
 Every call needs a caller (an API key, or a trusted identity header, see above) and works on the **caller's
 own tenant**: another tenant's slug looks exactly like a slug that does not exist.
 
-| Call | Does | Answers |
-| --- | --- | --- |
-| `POST /api/$procs/shorten` | Create a link. Body `{ "args": { "targetUrl", "slug"?, "expiresAt"?, "tag"? } }`. Without a `slug` the server picks one. | the link; 409 if the slug is taken (by anyone) |
-| `POST /api/links` | Create a link with a slug you give (`slug`, `targetUrl`, `expiresAt?`, `tag?`). | the link; 409 if the slug is taken |
-| `GET /api/links` | List the caller's links. Filter by field, for example `?tag=campaign`; `limit`, `offset`, `sort`. | an array |
-| `GET /api/links/{slug}` | One link. | the link; an error if it is not the caller's |
-| `PATCH /api/links/{slug}` | Change `targetUrl`, `expiresAt`, `tag` or `isActive`. A field left out stays; `null` clears `expiresAt` or `tag`. | the link |
-| `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting. | an empty body |
+- `POST /api/$procs/shorten`: create a link. Body `{ "args": { "targetUrl", "slug"?, "expiresAt"?, "tag"? } }`.
+  Without a `slug` the server picks one. Answers the link, or 409 if the slug is taken (by anyone).
+- `POST /api/links`: create a link with a slug you give (`slug`, `targetUrl`, `expiresAt?`, `tag?`). Answers
+  the link, or 409 if the slug is taken.
+- `GET /api/links`: list the caller's links. Filter by field, for example `?tag=campaign`; `limit`, `offset`,
+  `sort`. Answers an array.
+- `GET /api/links/{slug}`: one link, or an error if it is not the caller's.
+- `PATCH /api/links/{slug}`: change `targetUrl`, `expiresAt`, `tag` or `isActive`. A field left out stays;
+  `null` clears `expiresAt` or `tag`. Answers the link.
+- `DELETE /api/links/{slug}`: delete the link; the slug stops redirecting. Answers an empty body.
 
 A link is `{ slug, tenantId, targetUrl, isActive, expiresAt, tag, createdAt }`. After `expiresAt`, or once the
 link is inactive or deleted, the redirect service answers 404 (its answers are cached by clients for up to a
