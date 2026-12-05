@@ -256,17 +256,21 @@ All CLI commands follow the same basic pattern:
 
 ## HTTP API of the CRUD server
 
-The CLI and the Node binding call these. Every call needs a caller (an API key, or a trusted identity
-header, see above) and works on the **caller's own tenant**: another tenant's slug looks exactly like a
-slug that does not exist. The master key lists every tenant's links but writes none.
+The API is a [CrateStack](https://github.com/cratestack/cratestack) schema, `crates/vym-fyi-server-crud/schema.cstack`
+([ADR 1](architecture/09-architecture-decisions.md)). It answers JSON (the default) and CBOR, by content type.
+Every call needs a caller (an API key, or a trusted identity header, see above) and works on the **caller's
+own tenant**: another tenant's slug looks exactly like a slug that does not exist. The master key lists every
+tenant's links but writes none.
 
 | Call | Does | Answers |
 | --- | --- | --- |
-| `POST /api/links` | Create a link. Body: `target_url`, optional `slug`, `expires_at` (RFC 3339, in the future) and `tag`. With a `slug` it creates the link or **replaces** the target, expiry and tag of the caller's own link of that slug; without one the server generates a slug. | 201 and the link; 409 if another tenant owns the slug; 400 for a past `expires_at` or a bad tag |
-| `GET /api/links` | List the caller's links, newest first. Filters: `slug`, `target_contains`, `active`, `tag` (exact), `created_after`/`created_before`, `expires_after`/`expires_before`; `page`, `per_page`. | 200 and an array |
-| `PATCH /api/links/{slug}` | Change the target, expiry or tag. A field you leave out stays; `"expires_at": null` or `"tag": null` clears it. An empty body is refused. | 200 and the link; 404 if the caller has no such link; 400 |
-| `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting at once. | 204; 404 if the caller has no such link |
+| `POST /api/$procs/shorten` | Create a link. Body `{ "args": { "targetUrl", "slug"?, "expiresAt"?, "tag"? } }`. Without a `slug` the server picks one. | the link; 409 if the slug is taken (by anyone) |
+| `POST /api/links` | Create a link with a slug you give (`slug`, `targetUrl`, `expiresAt?`, `tag?`). | the link; 409 if the slug is taken |
+| `GET /api/links` | List the caller's links. Filter by field, for example `?tag=campaign`; `limit`, `offset`, `sort`. | an array |
+| `GET /api/links/{slug}` | One link. | the link; an error if it is not the caller's |
+| `PATCH /api/links/{slug}` | Change `targetUrl`, `expiresAt`, `tag` or `isActive`. A field left out stays; `null` clears `expiresAt` or `tag`. | the link |
+| `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting. | an empty body |
 
-A link is `{ slug, target_url, active, expires_at, tag }`. After `expires_at` the redirect service answers
-404, the same as for a deleted or unknown slug. A `tag` is a label of at most 64 characters that the caller
-chooses, for example to group and find its own links; it is trimmed, and an empty one is no tag.
+A link is `{ slug, tenantId, targetUrl, isActive, expiresAt, tag, createdAt }`. After `expiresAt`, or once the
+link is inactive or deleted, the redirect service answers 404 (its answers are cached by clients for up to a
+minute, `Cache-Control: max-age=60`). A `tag` is a label the caller chooses to group and find its own links.
