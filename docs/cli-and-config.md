@@ -204,3 +204,20 @@ All CLI commands follow the same basic pattern:
 - You point to a config file with `--config`.
 - You choose which client (tenant) to act as with `--client`.
 - Optionally you add `--use-master` to use the master API key instead of the client-specific key.
+
+## HTTP API of the CRUD server
+
+The CLI and the Node binding call these. Every call needs a caller (an API key, or a trusted identity
+header, see above) and works on the **caller's own tenant**: another tenant's slug looks exactly like a
+slug that does not exist. The master key lists every tenant's links but writes none.
+
+| Call | Does | Answers |
+| --- | --- | --- |
+| `POST /api/links` | Create a link. Body: `target_url`, optional `slug`, `expires_at` (RFC 3339, in the future) and `tag`. With a `slug` it creates the link or **replaces** the target, expiry and tag of the caller's own link of that slug; without one the server generates a slug. | 201 and the link; 409 if another tenant owns the slug; 400 for a past `expires_at` or a bad tag |
+| `GET /api/links` | List the caller's links, newest first. Filters: `slug`, `target_contains`, `active`, `tag` (exact), `created_after`/`created_before`, `expires_after`/`expires_before`; `page`, `per_page`. | 200 and an array |
+| `PATCH /api/links/{slug}` | Change the target, expiry or tag. A field you leave out stays; `"expires_at": null` or `"tag": null` clears it. An empty body is refused. | 200 and the link; 404 if the caller has no such link; 400 |
+| `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting at once. | 204; 404 if the caller has no such link |
+
+A link is `{ slug, target_url, active, expires_at, tag }`. After `expires_at` the redirect service answers
+404, the same as for a deleted or unknown slug. A `tag` is a label of at most 64 characters that the caller
+chooses, for example to group and find its own links; it is trimmed, and an empty one is no tag.
