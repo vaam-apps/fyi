@@ -174,99 +174,70 @@ If you add a new client entry to `.docker/tenants.yaml` and restart the CRUD con
 
 6. **Create a short link from the CLI**
 
-   Use the `links-create` command to create or update a slug:
-
    ```bash
    cargo run -p vym-fyi-client -- \
      --config .docker/tenants.yaml \
      --client client-a \
      links-create \
        --slug promo-2025 \
-       --target https://example.com/landing
+       --target https://example.com/landing \
+       --expires-at 2030-01-01T00:00:00Z \
+       --tag campaign
    ```
 
-   What happens:
-   - The CLI picks the right API key as before.
-   - It sends a `POST` request to `http://localhost:8000/api/links` with JSON:
-     - `{ "slug": "promo-2025", "target_url": "https://example.com/landing" }`.
-   - The CRUD server stores or updates that short link in the database.
+   - `--slug` is optional: without it the server picks a short random slug, and the answer shows it.
+   - A slug that is already taken is a conflict, also for your own tenant: change a link with `links-update`.
+   - `--expires-at` (RFC 3339) and `--tag` (a label of your own, at most 64 characters) are optional.
 
-   You can also omit the slug entirely and let the server generate it for you:
+7. **List, change and delete links from the CLI**
 
    ```bash
-   cargo run -p vym-fyi-client -- \
-     --config .docker/tenants.yaml \
-     --client client-a \
-     links-create \
-       --target https://example.com/landing
+   # your links, newest first; filter by tag or active flag
+   cargo run -p vym-fyi-client -- --config .docker/tenants.yaml --client client-a \
+     links-list --tag campaign --active true --limit 50
+
+   # change what you name; a flag left out stays. --no-expiry and --clear-tag remove them.
+   cargo run -p vym-fyi-client -- --config .docker/tenants.yaml --client client-a \
+     links-update --slug promo-2025 --target https://example.com/new --no-expiry
+
+   # the slug stops redirecting
+   cargo run -p vym-fyi-client -- --config .docker/tenants.yaml --client client-a \
+     links-delete --slug promo-2025
    ```
 
-   In this case:
-   - The CLI only sends `{ "target_url": "https://example.com/landing" }`.
-   - The CRUD server generates a random, URL-safe slug with at least 6 characters.
-   - The response body includes the generated `slug` so you can copy/paste it for use in URLs.
-
-7. **List short links from the CLI**
-
-   Use the `links-list` command to see all known links:
-
-   ```bash
-   cargo run -p vym-fyi-client -- \
-     --config .docker/tenants.yaml \
-     --client client-a \
-     links-list
-   ```
-
-   The CLI:
-   - Calls `GET http://localhost:8000/api/links`.
-   - Prints the JSON response to your terminal (an array of objects with `slug`, `target_url`, and `active`).
-
-   You can also narrow down the results using filters and pagination:
-
-   ```bash
-   cargo run -p vym-fyi-client -- \
-     --config .docker/tenants.yaml \
-     --client client-a \
-     links-list \
-       --page 1 \
-       --per-page 50 \
-       --slug promo-2025 \
-       --target-contains landing \
-       --active true \
-       --created-after 2025-01-01T00:00:00Z \
-       --created-before 2025-12-31T23:59:59Z
-   ```
-
-   These flags map directly to HTTP query parameters on `/api/links`:
-
-   - `--page` → `page` (1-based, default 1).
-   - `--per-page` → `per_page` (default 20, max 100).
-   - `--slug` → `slug` (exact slug match).
-   - `--target-contains` → `target_contains` (case-insensitive substring match in `target_url`).
-   - `--active` → `active` (`true` / `false`).
-   - `--created-after` / `--created-before` → `created_after` / `created_before`
-     (RFC3339 timestamps on `created_at`, for example `2025-01-01T00:00:00Z`).
-   - `--expires-after` / `--expires-before` → `expires_after` / `expires_before`
-     (RFC3339 timestamps on `expires_at`).
+   The commands print the JSON the server answered. They are thin: the CLI calls the Rust client that is
+   generated from the server's schema, so it has the same operations and fields as the API below.
 
 All CLI commands follow the same basic pattern:
 - You point to a config file with `--config`.
 - You choose which client (tenant) to act as with `--client`.
-- Optionally you add `--use-master` to use the master API key instead of the client-specific key.
+- Optionally you add `--use-master` to use the master API key instead of the client-specific key. The master key reads every tenant's links and writes none.
 
 ## HTTP API of the CRUD server
 
-The CLI and the Node binding call these. Every call needs a caller (an API key, or a trusted identity
-header, see above) and works on the **caller's own tenant**: another tenant's slug looks exactly like a
-slug that does not exist. The master key lists every tenant's links but writes none.
+The API is a [CrateStack](https://github.com/cratestack/cratestack) schema, `crates/vym-fyi-server-crud/schema.cstack`
+([ADR 1](architecture/09-architecture-decisions.md)). It answers JSON (the default) and CBOR, by content type.
+Every call needs a caller (an API key, or a trusted identity header, see above) and works on the **caller's
+own tenant**: another tenant's slug looks exactly like a slug that does not exist.
 
 | Call | Does | Answers |
 | --- | --- | --- |
-| `POST /api/links` | Create a link. Body: `target_url`, optional `slug`, `expires_at` (RFC 3339, in the future) and `tag`. With a `slug` it creates the link or **replaces** the target, expiry and tag of the caller's own link of that slug; without one the server generates a slug. | 201 and the link; 409 if another tenant owns the slug; 400 for a past `expires_at` or a bad tag |
-| `GET /api/links` | List the caller's links, newest first. Filters: `slug`, `target_contains`, `active`, `tag` (exact), `created_after`/`created_before`, `expires_after`/`expires_before`; `page`, `per_page`. | 200 and an array |
-| `PATCH /api/links/{slug}` | Change the target, expiry or tag. A field you leave out stays; `"expires_at": null` or `"tag": null` clears it. An empty body is refused. | 200 and the link; 404 if the caller has no such link; 400 |
-| `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting at once. | 204; 404 if the caller has no such link |
+| `POST /api/$procs/shorten` | Create a link. Body `{ "args": { "targetUrl", "slug"?, "expiresAt"?, "tag"? } }`. Without a `slug` the server picks one. | the link; 409 if the slug is taken (by anyone) |
+| `POST /api/links` | Create a link with a slug you give (`slug`, `targetUrl`, `expiresAt?`, `tag?`). | the link; 409 if the slug is taken |
+| `GET /api/links` | List the caller's links. Filter by field, for example `?tag=campaign`; `limit`, `offset`, `sort`. | an array |
+| `GET /api/links/{slug}` | One link. | the link; an error if it is not the caller's |
+| `PATCH /api/links/{slug}` | Change `targetUrl`, `expiresAt`, `tag` or `isActive`. A field left out stays; `null` clears `expiresAt` or `tag`. | the link |
+| `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting. | an empty body |
 
-A link is `{ slug, target_url, active, expires_at, tag }`. After `expires_at` the redirect service answers
-404, the same as for a deleted or unknown slug. A `tag` is a label of at most 64 characters that the caller
-chooses, for example to group and find its own links; it is trimmed, and an empty one is no tag.
+A link is `{ slug, tenantId, targetUrl, isActive, expiresAt, tag, createdAt }`. After `expiresAt`, or once the
+link is inactive or deleted, the redirect service answers 404 (its answers are cached by clients for up to a
+minute, `Cache-Control: max-age=60`). A `tag` is a label the caller chooses to group and find its own links.
+
+## Clients
+
+Both clients are generated from the schema, so they cannot drift from the server.
+
+- **Rust**: `vym-fyi-client` (`src/lib.rs`) includes the schema with `include_client_schema!`; the CLI uses it.
+- **TypeScript**: `ci/typescript-client.sh` generates the package (`@vaam-apps/fyi-client`) with
+  `cratestack generate-typescript` and type-checks it; CI runs it on every pull request. Publishing it to npm is not
+  wired yet.

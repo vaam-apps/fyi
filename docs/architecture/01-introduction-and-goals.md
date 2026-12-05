@@ -34,7 +34,7 @@
 - **Cloud native**: ships as two containers with health checks, metrics, and OTLP hooks; ready for K8s/Compose.
 - **Multi‑tenant by design**: API keys are scoped to tenants; master key optional.
 - **Fast path**: redirect service is read‑only and keeps the hot path lean (Axum + Rust async).
-- **DRY patterns**: shared repository factory, app facades, link‑creation strategies, HTTP query adapters, and a singleton HTTP client.
+- **DRY patterns**: shared repository factory, app facades, the CRUD API as a schema with generated clients, and a singleton HTTP client.
 
 ## Comparison with other self‑hosted shorteners
 

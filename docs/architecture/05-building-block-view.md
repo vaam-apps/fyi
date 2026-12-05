@@ -29,19 +29,19 @@ From `Cargo.toml`:
   - Enforces role‑based permissions (e.g. `admin` vs `url` role).
   - Uses a read/write Postgres connection.
   - Emits HTTP and DB metrics and traces; exposes `/metrics`.
-  - Patterns: Facade (`CrudApp`), Factory (`RepositoryFactory` + `PgRepositoryFactory`), the generated `Link` routes and the `shorten` procedure (`schema.cstack`, `src/procedures.rs`), Adapter (shared `LinkListQueryAdapter` for list queries, until the clients are generated).
+  - Patterns: Facade (`CrudApp`), Factory (`RepositoryFactory` + `PgRepositoryFactory`), the generated `Link` routes and the `shorten` procedure (`schema.cstack`, `src/procedures.rs`).
 
 - **vym-fyi-client**
   - CLI binary using `clap`.
   - Reads `config.yaml`, resolves any `$(ENV_VAR)` placeholders in `api_key`.
   - Provides commands to call CRUD endpoints (e.g. create/list links or tenants).
-  - Uses the shared query adapter to keep HTTP query construction DRY.
+  - Calls the CRUD API through the Rust client generated from `schema.cstack` (`vym-fyi-client/src/lib.rs`); only the credential is hand-written.
 
 - **vym-fyi-model**
   - Shared domain structs (tenants, API keys, short links, errors).
   - Shared telemetry utilities (e.g. `otel.rs` to set up traces and metrics).
   - Shared HTTP client helpers and logging where appropriate.
-  - Patterns: Repository factory abstraction and Postgres implementation, query adapter utilities, and a singleton HTTP client for reuse across crates.
+  - Patterns: Repository factory abstraction and Postgres implementation, and a singleton HTTP client for reuse across crates.
 
 - **vym-fyi-healthcheck**
   - Simple binary used in container `HEALTHCHECK` commands to verify the environment or connectivity.

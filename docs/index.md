@@ -26,7 +26,7 @@ features:
   - title: Multi-tenant API keys
     details: Callers authenticate with X-API-Key (or Authorization ApiKey) plus X-Client-Id. Tenants come from a YAML file that the CRUD server syncs on startup; an optional master key sees every tenant.
   - title: API and CLI only
-    details: No dashboard to host. Manage links over HTTP, with the vym-fyi-client CLI, or from Node.js through the vym-fyi-node binding.
+    details: No dashboard to host. Manage links over HTTP, with the vym-fyi-client CLI, or from a generated Rust or TypeScript client.
   - title: Observable
     details: Both services expose Prometheus /metrics, and the Docker Compose stack provisions Grafana dashboards generated from code.
 ---
@@ -65,16 +65,15 @@ pnpm build # static site in docs/.vitepress/dist
 - Factory: `PgRepositoryFactory` implements the `RepositoryFactory` interface to
   provide database-backed repositories
   (`crates/vym-fyi-model/src/services/repos.rs`).
-- Adapter: `LinkListQueryAdapter` with `QueryParamsBuilder` converts list inputs
-  into HTTP query params for both the CLI and Node bindings
-  (`crates/vym-fyi-model/src/services/query_adapter.rs`).
+- Generated clients: the Rust client (used by the CLI) and the TypeScript client
+  (`ci/typescript-client.sh`) are generated from the CRUD schema.
 - Singleton: `HttpClient::global` exposes a shared HTTP client for reuse across
   crates (`crates/vym-fyi-model/src/services/http_client.rs`).
 
 ## Tests and coverage
 
-- Unit tests live alongside services (config placeholder resolution, query
-  adapter, HTTP client singleton, link strategies) and run with
+- Unit tests live alongside services (config placeholder resolution, the auth
+  decision, HTTP client singleton) and run with
   `cargo test --workspace --all-targets`.
 - Integration tests validate configuration loading and env resolution at
   `crates/vym-fyi-model/tests/config_flow.rs`.
