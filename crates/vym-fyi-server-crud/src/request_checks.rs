@@ -8,7 +8,7 @@
 
 use axum::body::{Body, to_bytes};
 use axum::extract::Request;
-use axum::http::{Method, StatusCode, header};
+use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use cratestack::{CborCodec, CratestackCodec, DateTime, JsonCodec};
@@ -48,6 +48,31 @@ pub fn check_link_body(body: &mut Value, now: DateTime) -> Result<(), String> {
         return Err("expiresAt must be in the future".to_owned());
     }
     Ok(())
+}
+
+/// Make JSON the answer unless the client asks for CBOR.
+///
+/// The generated routes answer CBOR when a request has no `Accept` header (and break ties for `*/*`
+/// the same way), but people and tools that reach the API with curl, a browser or `fetch` expect JSON.
+/// A request is left alone when its `Accept` names `application/cbor` (or `application/cbor-seq`) or
+/// `application/json`; any other, or none, becomes `application/json`.
+pub fn default_to_json(headers: &mut axum::http::HeaderMap) {
+    let names = |accept: &str, media: &str| accept.to_ascii_lowercase().contains(media);
+    let leave_alone = headers
+        .get(header::ACCEPT)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|accept| {
+            names(accept, "application/cbor") || names(accept, "application/json")
+        });
+    if !leave_alone {
+        headers.insert(header::ACCEPT, HeaderValue::from_static("application/json"));
+    }
+}
+
+/// The layer: JSON unless CBOR is asked for ([`default_to_json`]).
+pub async fn json_by_default(mut request: Request, next: Next) -> Response {
+    default_to_json(request.headers_mut());
+    next.run(request).await
 }
 
 fn is_link_write(method: &Method, path: &str) -> bool {
@@ -149,6 +174,39 @@ mod tests {
         assert!(checked(json!({ "expiresAt": null, "tag": null })).is_ok());
         assert!(checked(json!({ "expiresAt": "tomorrow" })).is_ok());
         assert!(checked(json!([1, 2])).is_ok());
+    }
+
+    fn accept_after(value: Option<&str>) -> Option<String> {
+        let mut headers = axum::http::HeaderMap::new();
+        if let Some(value) = value {
+            headers.insert(header::ACCEPT, HeaderValue::from_str(value).unwrap());
+        }
+        default_to_json(&mut headers);
+        headers
+            .get(header::ACCEPT)
+            .map(|v| v.to_str().unwrap().to_owned())
+    }
+
+    #[test]
+    fn json_is_the_answer_unless_cbor_is_asked_for() {
+        let json = Some("application/json".to_owned());
+        assert_eq!(accept_after(None), json, "no Accept");
+        assert_eq!(accept_after(Some("*/*")), json);
+        assert_eq!(accept_after(Some("text/html,*/*;q=0.8")), json, "a browser");
+        assert_eq!(accept_after(Some("application/*")), json);
+        // Asked for explicitly: left as sent.
+        assert_eq!(
+            accept_after(Some("application/cbor")),
+            Some("application/cbor".to_owned())
+        );
+        assert_eq!(
+            accept_after(Some("application/cbor-seq, application/cbor")),
+            Some("application/cbor-seq, application/cbor".to_owned())
+        );
+        assert_eq!(
+            accept_after(Some("application/json, */*;q=0.1")),
+            Some("application/json, */*;q=0.1".to_owned())
+        );
     }
 
     #[test]

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::auth::FyiAuth;
 use crate::handlers::health::health;
 use crate::procedures::Procedures;
-use crate::request_checks::check_links_request;
+use crate::request_checks::{check_links_request, json_by_default};
 use crate::schema;
 use crate::trusted_identity::TrustedIdentity;
 use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
@@ -197,7 +197,9 @@ impl CrudApp {
             self.auth.clone(),
             BODY_LIMIT_BYTES,
         );
-        routes.layer(axum::middleware::from_fn(check_links_request))
+        routes
+            .layer(axum::middleware::from_fn(check_links_request))
+            .layer(axum::middleware::from_fn(json_by_default))
     }
 
     /// The whole service: `/health` and the API under `/api`.

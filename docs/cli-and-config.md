@@ -257,7 +257,7 @@ All CLI commands follow the same basic pattern:
 ## HTTP API of the CRUD server
 
 The API is a [CrateStack](https://github.com/cratestack/cratestack) schema, `crates/vym-fyi-server-crud/schema.cstack`
-([ADR 1](architecture/09-architecture-decisions.md)). It answers JSON (the default) and CBOR, by content type.
+([ADR 1](architecture/09-architecture-decisions.md)). It answers JSON and CBOR: JSON unless the request's `Accept` asks for `application/cbor` (a request with no `Accept`, or `*/*`, gets JSON); it reads either by `Content-Type`.
 Every call needs a caller (an API key, or a trusted identity header, see above) and works on the **caller's
 own tenant**: another tenant's slug looks exactly like a slug that does not exist. The master key lists every
 tenant's links but writes none.

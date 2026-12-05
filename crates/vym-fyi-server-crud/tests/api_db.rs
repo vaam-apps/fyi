@@ -435,3 +435,52 @@ async fn a_request_with_no_credential_is_unauthorized(pool: Pool<Postgres>) {
     let (status, _) = call(&f.app, As::Nobody, Method::GET, "/health", None).await;
     assert_eq!(status, StatusCode::OK, "health needs no credential");
 }
+
+/// One request with exactly the `Accept` header given (none when `None`), answered as (status, content type).
+async fn answer_type(f: &Fixture, accept: Option<&str>) -> (StatusCode, String) {
+    let mut request = Request::builder()
+        .method(Method::GET)
+        .uri("/api/links")
+        .header("x-api-key", "key-a")
+        .header("x-client-id", "tenant-a");
+    if let Some(accept) = accept {
+        request = request.header("accept", accept);
+    }
+    let mut request = request.body(Body::empty()).unwrap();
+    request
+        .extensions_mut()
+        .insert(ConnectInfo("10.0.0.5:4000".parse::<SocketAddr>().unwrap()));
+    let response = f.app.clone().oneshot(request).await.unwrap();
+    let content_type = response
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_owned();
+    (response.status(), content_type)
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn the_api_answers_json_unless_cbor_is_asked_for(pool: Pool<Postgres>) {
+    let f = fixture(pool).await;
+    for accept in [
+        None,
+        Some("*/*"),
+        Some("text/html,*/*;q=0.8"),
+        Some("application/json"),
+    ] {
+        let (status, content_type) = answer_type(&f, accept).await;
+        assert!(status.is_success(), "{accept:?}: {status}");
+        assert!(
+            content_type.starts_with("application/json"),
+            "{accept:?}: {content_type}"
+        );
+    }
+    let (status, content_type) = answer_type(&f, Some("application/cbor")).await;
+    assert!(status.is_success(), "{status}");
+    assert!(
+        content_type.starts_with("application/cbor"),
+        "asked for CBOR: {content_type}"
+    );
+}
