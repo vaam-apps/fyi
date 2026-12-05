@@ -33,6 +33,7 @@ RUN \
   --mount=type=bind,source=./crates/vym-fyi-server-crud/Cargo.toml,target=/app/crates/vym-fyi-server-crud/Cargo.toml \
   --mount=type=bind,source=./crates/vym-fyi-server-crud/migrations,target=/app/crates/vym-fyi-server-crud/migrations \
   --mount=type=bind,source=./crates/vym-fyi-server-crud/src,target=/app/crates/vym-fyi-server-crud/src \
+  --mount=type=bind,source=./crates/vym-fyi-server-crud/schema.cstack,target=/app/crates/vym-fyi-server-crud/schema.cstack \
   --mount=type=bind,source=./crates/vym-fyi-model/Cargo.toml,target=/app/crates/vym-fyi-model/Cargo.toml \
   --mount=type=bind,source=./crates/vym-fyi-model/src,target=/app/crates/vym-fyi-model/src \
   --mount=type=bind,source=./crates/vym-fyi-node/Cargo.toml,target=/app/crates/vym-fyi-node/Cargo.toml \
