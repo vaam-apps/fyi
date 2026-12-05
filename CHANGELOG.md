@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.0.3](https://github.com/vaam-apps/fyi/compare/v1.0.2...v1.0.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump webpki-roots, rustls and rustls-webpki for RustSec advisories ([#188](https://github.com/vaam-apps/fyi/issues/188)) ([09765ee](https://github.com/vaam-apps/fyi/commit/09765eeffce972c003e4b2f47933024616993230))
+* make the main checks pass ([#191](https://github.com/vaam-apps/fyi/issues/191)) ([8229773](https://github.com/vaam-apps/fyi/commit/822977314fb5a47fd9c6fee79c235735ebd9fe3a))
+* **release:** give `gh release upload` a repository to attach to ([#161](https://github.com/vaam-apps/fyi/issues/161)) ([1b384ad](https://github.com/vaam-apps/fyi/commit/1b384ad04f85a1568a1a9c8c060167cdabf08793))
+
+
+### Documentation
+
+* bring the roadmap back to the repository as ROADMAP.md ([#190](https://github.com/vaam-apps/fyi/issues/190)) ([1e7734f](https://github.com/vaam-apps/fyi/commit/1e7734f76e3c271f29357e3bf53989e0dcf14226))
+* move the docs site from MkDocs to VitePress with the vaam-apps MD3 theme ([#187](https://github.com/vaam-apps/fyi/issues/187)) ([23f4534](https://github.com/vaam-apps/fyi/commit/23f45343ed2a489fbb6e1bcdc8fc0dd9cc81f1dd))
+* split the developer guide, give the arc42 one file per section and trim the agent guide ([#189](https://github.com/vaam-apps/fyi/issues/189)) ([8b14e3f](https://github.com/vaam-apps/fyi/commit/8b14e3fb7a8b2558c399a6eea5426cacb37c905b))
+
+
+### Chores
+
+* **ci:** bump the vaam-apps/.github workflow pin to pick up the lint fix ([#163](https://github.com/vaam-apps/fyi/issues/163)) ([3e85717](https://github.com/vaam-apps/fyi/commit/3e85717ee677aaddbafb9d08118bb5313f2caeb8))
+* **deps:** bump actions/setup-node from 7.0.0 to 7.1.0 ([#186](https://github.com/vaam-apps/fyi/issues/186)) ([282d4ca](https://github.com/vaam-apps/fyi/commit/282d4cafb4601c1bd4b1883d33e11c4a773cc7df))
+* **deps:** bump actions/upload-artifact from 7.0.1 to 7.0.2 ([#185](https://github.com/vaam-apps/fyi/issues/185)) ([547c319](https://github.com/vaam-apps/fyi/commit/547c319c7518dc0fe784f5315057d14181bf1521))
+* **deps:** bump docker/build-push-action from 7.3.0 to 7.4.0 ([#170](https://github.com/vaam-apps/fyi/issues/170)) ([e517229](https://github.com/vaam-apps/fyi/commit/e5172290b97a7f952ee59cc8a5aa96e79ca0e6b9))
+* **deps:** bump docker/setup-buildx-action from 4.3.0 to 4.4.1 ([#169](https://github.com/vaam-apps/fyi/issues/169)) ([e2893a6](https://github.com/vaam-apps/fyi/commit/e2893a67f8b243d1594e3f06cac21bb1de9454eb))
+* **deps:** bump docker/setup-qemu-action from 4.3.0 to 4.4.0 ([#166](https://github.com/vaam-apps/fyi/issues/166)) ([fe4140e](https://github.com/vaam-apps/fyi/commit/fe4140e66763bd93f5c1e1a42598d5ec71e137d4))
+* **deps:** bump env_logger from 0.11.9 to 0.11.12 ([#192](https://github.com/vaam-apps/fyi/issues/192)) ([1257f57](https://github.com/vaam-apps/fyi/commit/1257f57a3da2bece9ec7d9d3852c23c9db85d861))
+* **deps:** bump napi from 3.12.2 to 3.14.0 ([#183](https://github.com/vaam-apps/fyi/issues/183)) ([7f0d191](https://github.com/vaam-apps/fyi/commit/7f0d1915d4f6de6718f731b1bc425a5bc0bd4867))
+* **deps:** bump napi-derive from 3.6.5 to 3.7.2 ([#195](https://github.com/vaam-apps/fyi/issues/195)) ([105994d](https://github.com/vaam-apps/fyi/commit/105994d20f709f186b6bc421d8e1130cde7ef2a2))
+* **deps:** bump rand from 0.10.2 to 0.10.4 ([#197](https://github.com/vaam-apps/fyi/issues/197)) ([bfcca8b](https://github.com/vaam-apps/fyi/commit/bfcca8bde40daeb6fd2b0c40bbb0a3999caa4239))
+* **deps:** bump super-linter/super-linter from 8.7.0 to 9.0.0 ([#184](https://github.com/vaam-apps/fyi/issues/184)) ([14e9f8b](https://github.com/vaam-apps/fyi/commit/14e9f8bcb518aa8e69399257eadcc97aa015ac32))
+* **deps:** bump tempfile from 3.23.0 to 3.27.0 ([#140](https://github.com/vaam-apps/fyi/issues/140)) ([8b876e6](https://github.com/vaam-apps/fyi/commit/8b876e659482281b88bfd97ae4f481df73b1f078))
+* **deps:** bump thiserror from 2.0.20 to 2.0.21 ([#171](https://github.com/vaam-apps/fyi/issues/171)) ([732b2a6](https://github.com/vaam-apps/fyi/commit/732b2a6784fbc50436f9a3237edefc4743c142e0))
+* **deps:** bump tokio from 1.53.1 to 1.54.1 ([#196](https://github.com/vaam-apps/fyi/issues/196)) ([be23c92](https://github.com/vaam-apps/fyi/commit/be23c92909d2aadde07568e6fd694b2d9dac55d9))
+* **deps:** bump tower-http from 0.7.0 to 0.7.1 ([#144](https://github.com/vaam-apps/fyi/issues/144)) ([5b17ffc](https://github.com/vaam-apps/fyi/commit/5b17ffcdcdf69ed835a2473a365965321b7f9437))
+* **deps:** bump uuid from 1.26.0 to 1.29.3 ([#194](https://github.com/vaam-apps/fyi/issues/194)) ([7c987ff](https://github.com/vaam-apps/fyi/commit/7c987ff3b3824d013053a126e2073d59808fa8a8))
+* **deps:** bump vaam-apps/.github/.github/workflows/issue-governance.yml ([3c06810](https://github.com/vaam-apps/fyi/commit/3c068103e3d332e79232aaa7bc609ff2df384c41))
+* **deps:** bump vaam-apps/.github/.github/workflows/issue-governance.yml from 01d7a15ee827152447d3b3b7031fdc8a02d98dd7 to 613f114e54197f20f70676d1d6334f71c98362aa ([#177](https://github.com/vaam-apps/fyi/issues/177)) ([3c06810](https://github.com/vaam-apps/fyi/commit/3c068103e3d332e79232aaa7bc609ff2df384c41))
+* **deps:** bump vaam-apps/.github/.github/workflows/lint.yml ([74eb376](https://github.com/vaam-apps/fyi/commit/74eb3769ffc0a31e55f243f8859b13b77be3e71b))
+* **deps:** bump vaam-apps/.github/.github/workflows/lint.yml from 01d7a15ee827152447d3b3b7031fdc8a02d98dd7 to 613f114e54197f20f70676d1d6334f71c98362aa ([#178](https://github.com/vaam-apps/fyi/issues/178)) ([74eb376](https://github.com/vaam-apps/fyi/commit/74eb3769ffc0a31e55f243f8859b13b77be3e71b))
+* **deps:** bump vaam-apps/.github/.github/workflows/sast.yml ([ad35249](https://github.com/vaam-apps/fyi/commit/ad35249989e3167a953170e381575455c040b4b0))
+* **deps:** bump vaam-apps/.github/.github/workflows/sast.yml from 01d7a15ee827152447d3b3b7031fdc8a02d98dd7 to 613f114e54197f20f70676d1d6334f71c98362aa ([#175](https://github.com/vaam-apps/fyi/issues/175)) ([ad35249](https://github.com/vaam-apps/fyi/commit/ad35249989e3167a953170e381575455c040b4b0))
+* **deps:** bump vaam-apps/.github/.github/workflows/trivy.yml ([17c1872](https://github.com/vaam-apps/fyi/commit/17c1872d52b610611de32ed10a321e90e188386c))
+* **deps:** bump vaam-apps/.github/.github/workflows/trivy.yml from 01d7a15ee827152447d3b3b7031fdc8a02d98dd7 to 613f114e54197f20f70676d1d6334f71c98362aa ([#172](https://github.com/vaam-apps/fyi/issues/172)) ([17c1872](https://github.com/vaam-apps/fyi/commit/17c1872d52b610611de32ed10a321e90e188386c))
+
 ## [1.0.2](https://github.com/vaam-apps/fyi/compare/v1.0.1...v1.0.2) (2026-09-21)
 
 
