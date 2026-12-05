@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.0.0](https://github.com/vaam-apps/fyi/compare/v1.0.3...v2.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **client:** generate the Rust and TypeScript clients from the schema, and remove the Node binding ([#201](https://github.com/vaam-apps/fyi/issues/201))
+* **crud:** serve the CRUD API with CrateStack from schema.cstack ([#200](https://github.com/vaam-apps/fyi/issues/200))
+
+### Features
+
+* **client:** generate the Rust and TypeScript clients from the schema, and remove the Node binding ([#201](https://github.com/vaam-apps/fyi/issues/201)) ([5e45481](https://github.com/vaam-apps/fyi/commit/5e45481157a1700353eefb0b7788da5c4f36156b))
+* **crud:** expiry on create, update and delete of a link, and a caller-supplied tag to filter by ([#199](https://github.com/vaam-apps/fyi/issues/199)) ([6624a3e](https://github.com/vaam-apps/fyi/commit/6624a3e3310a42e5fa6762a862ef3b588bdc8e08))
+* **crud:** serve the CRUD API with CrateStack from schema.cstack ([#200](https://github.com/vaam-apps/fyi/issues/200)) ([919791d](https://github.com/vaam-apps/fyi/commit/919791de19e3298f587d6364b1e0c24a1d9c457e))
+
+
+### Bug Fixes
+
+* **charts:** follow the release version in Chart.yaml ([#204](https://github.com/vaam-apps/fyi/issues/204)) ([fdf8a6c](https://github.com/vaam-apps/fyi/commit/fdf8a6c57808dd3eb1f14b3241a53a62009ca442))
+* **crud:** refuse a past expiresAt and a bad tag, and answer JSON by default ([#202](https://github.com/vaam-apps/fyi/issues/202)) ([a443b67](https://github.com/vaam-apps/fyi/commit/a443b67656bcbc3d436fbfdabafee60fc59499cf))
+
 ## [1.0.3](https://github.com/vaam-apps/fyi/compare/v1.0.2...v1.0.3) (2026-12-05)
 
 

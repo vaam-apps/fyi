@@ -3835,7 +3835,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vym-fyi-client"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "async-trait",
  "clap",
@@ -3852,11 +3852,11 @@ dependencies = [
 
 [[package]]
 name = "vym-fyi-healthcheck"
-version = "1.0.3"
+version = "2.0.0"
 
 [[package]]
 name = "vym-fyi-model"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "axum",
  "axum-prometheus",
@@ -3880,7 +3880,7 @@ dependencies = [
 
 [[package]]
 name = "vym-fyi-server-crud"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "axum",
  "cratestack-pg",
@@ -3902,7 +3902,7 @@ dependencies = [
 
 [[package]]
 name = "vym-fyi-server-redirect"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "axum",
  "metrics",
