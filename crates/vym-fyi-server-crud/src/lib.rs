@@ -6,5 +6,6 @@ pub mod auth;
 pub mod handlers;
 pub mod models;
 pub mod procedures;
+pub mod request_checks;
 pub mod schema;
 pub mod trusted_identity;

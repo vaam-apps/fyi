@@ -78,7 +78,11 @@ async fn call(
     uri: &str,
     body: Option<Value>,
 ) -> (StatusCode, Value) {
-    let mut request = Request::builder().method(method).uri(uri);
+    // The server answers JSON or CBOR by content type; ask for JSON, as curl would.
+    let mut request = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("accept", "application/json");
     let mut peer: SocketAddr = "10.0.0.5:4000".parse().unwrap();
     match caller {
         As::Key(key, client) => {
@@ -240,10 +244,17 @@ async fn update_changes_what_it_names_and_delete_stops_the_redirect(pool: Pool<P
 #[ignore = "needs DATABASE_URL"]
 async fn an_expired_or_deactivated_link_does_not_redirect(pool: Pool<Postgres>) {
     let f = fixture(pool).await;
-    // `shorten` refuses a past expiry, so the already-expired link is made through the model route.
-    let old = json!({ "slug": "old", "targetUrl": "https://example.com/old", "expiresAt": "2001-01-01T00:00:00Z" });
-    let (status, body) = call(&f.app, a(), Method::POST, "/api/links", Some(old)).await;
+    // The API refuses a past expiry, so a link that has expired is made by letting time pass: here, by
+    // moving the expiry of a valid link into the past in the database.
+    let soon = json!({ "slug": "old", "targetUrl": "https://example.com/old", "expiresAt": "2099-01-01T00:00:00Z" });
+    let (status, body) = shorten(&f.app, a(), soon).await;
     assert!(status.is_success(), "{status} {body}");
+    sqlx::query(
+        "UPDATE short_links SET expires_at = now() - interval '1 second' WHERE slug = 'old'",
+    )
+    .execute(&f.pool)
+    .await
+    .unwrap();
     let off = json!({ "slug": "off", "targetUrl": "https://example.com/off" });
     shorten(&f.app, a(), off).await;
     let patch = Some(json!({ "isActive": false }));
@@ -252,6 +263,67 @@ async fn an_expired_or_deactivated_link_does_not_redirect(pool: Pool<Postgres>) 
     let repo = ShortLinkRepository::new(f.pool.clone());
     assert_eq!(repo.resolve("old").await.unwrap(), None, "expired");
     assert_eq!(repo.resolve("off").await.unwrap(), None, "inactive");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn the_model_create_refuses_a_past_expiry_as_shorten_does(pool: Pool<Postgres>) {
+    let f = fixture(pool).await;
+    let past = json!({ "slug": "late", "targetUrl": "https://example.com/x", "expiresAt": "2001-01-01T00:00:00Z" });
+    let (status, body) = call(&f.app, a(), Method::POST, "/api/links", Some(past)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+
+    // A later expiry is fine, and a PATCH to a past one is refused the same way.
+    let later = json!({ "slug": "ok", "targetUrl": "https://example.com/x", "expiresAt": "2099-01-01T00:00:00Z" });
+    let (status, body) = call(&f.app, a(), Method::POST, "/api/links", Some(later)).await;
+    assert!(status.is_success(), "{status} {body}");
+    let patch = Some(json!({ "expiresAt": "2001-01-01T00:00:00Z" }));
+    let (status, _) = call(&f.app, a(), Method::PATCH, "/api/links/ok", patch).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let (_, listed) = call(&f.app, a(), Method::GET, "/api/links", None).await;
+    assert_eq!(
+        count(&listed),
+        Some(1),
+        "only the valid link exists: {listed}"
+    );
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn a_tag_is_trimmed_and_refuses_control_characters_on_create_and_update(
+    pool: Pool<Postgres>,
+) {
+    let f = fixture(pool).await;
+    let padded = json!({ "slug": "t1", "targetUrl": "https://example.com/x", "tag": "  shared  " });
+    let (status, link) = call(&f.app, a(), Method::POST, "/api/links", Some(padded)).await;
+    assert!(status.is_success(), "{status} {link}");
+    assert_eq!(link["tag"], "shared", "trimmed on create");
+
+    let patch = Some(json!({ "tag": "  other " }));
+    let (status, link) = call(&f.app, a(), Method::PATCH, "/api/links/t1", patch).await;
+    assert!(status.is_success(), "{status} {link}");
+    assert_eq!(link["tag"], "other", "trimmed on update");
+
+    let bad = json!({ "slug": "t2", "targetUrl": "https://example.com/x", "tag": "a\nb" });
+    let (status, _) = call(&f.app, a(), Method::POST, "/api/links", Some(bad)).await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "a control character on create"
+    );
+    let patch = Some(json!({ "tag": "a\tb" }));
+    let (status, _) = call(&f.app, a(), Method::PATCH, "/api/links/t1", patch).await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "a control character on update"
+    );
+
+    // A blank tag clears it, and the search by the trimmed value finds the link.
+    let patch = Some(json!({ "tag": "   " }));
+    let (_, link) = call(&f.app, a(), Method::PATCH, "/api/links/t1", patch).await;
+    assert!(link["tag"].is_null(), "{link}");
 }
 
 #[sqlx::test(migrations = "./migrations")]

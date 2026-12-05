@@ -5,6 +5,7 @@ use std::sync::Arc;
 use crate::auth::FyiAuth;
 use crate::handlers::health::health;
 use crate::procedures::Procedures;
+use crate::request_checks::check_links_request;
 use crate::schema;
 use crate::trusted_identity::TrustedIdentity;
 use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
@@ -186,7 +187,7 @@ impl CrudApp {
 
     /// The generated routes (`/links`, `/links/{slug}`, the `shorten` procedure), in JSON or CBOR.
     pub fn api_router(&self) -> axum::Router {
-        schema::axum::router(
+        let routes = schema::axum::router(
             self.cratestack.clone(),
             Procedures,
             (),
@@ -195,7 +196,8 @@ impl CrudApp {
             cratestack::CodecSet::new(cratestack::JsonCodec, cratestack::CborCodec),
             self.auth.clone(),
             BODY_LIMIT_BYTES,
-        )
+        );
+        routes.layer(axum::middleware::from_fn(check_links_request))
     }
 
     /// The whole service: `/health` and the API under `/api`.

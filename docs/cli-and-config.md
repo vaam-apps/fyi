@@ -271,6 +271,8 @@ tenant's links but writes none.
 | `PATCH /api/links/{slug}` | Change `targetUrl`, `expiresAt`, `tag` or `isActive`. A field left out stays; `null` clears `expiresAt` or `tag`. | the link |
 | `DELETE /api/links/{slug}` | Delete the link: the slug stops redirecting. | an empty body |
 
+`expiresAt` must be in the future on every create and update (a past one is a 400), and a `tag` is trimmed (a blank one clears it) and refused when it holds a control character or is longer than 64 characters.
+
 A link is `{ slug, tenantId, targetUrl, isActive, expiresAt, tag, createdAt }`. After `expiresAt`, or once the
 link is inactive or deleted, the redirect service answers 404 (its answers are cached by clients for up to a
 minute, `Cache-Control: max-age=60`). A `tag` is a label the caller chooses to group and find its own links.
