@@ -277,7 +277,7 @@ dependencies = [
  "http",
  "http-body",
  "matchit",
- "metrics",
+ "metrics 0.24.6",
  "metrics-exporter-prometheus",
  "pin-project-lite",
  "tokio",
@@ -1948,6 +1948,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "metrics"
+version = "0.25.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eb1b882a87a42420c952fbb7173ff4fa5d380b51eb26c95bf77435811201db7a"
+dependencies = [
+ "portable-atomic",
+ "rapidhash",
+]
+
+[[package]]
 name = "metrics-exporter-prometheus"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1956,7 +1966,7 @@ dependencies = [
  "base64 0.22.1",
  "evmap",
  "indexmap",
- "metrics",
+ "metrics 0.24.6",
  "metrics-util",
  "quanta",
  "thiserror 2.0.21",
@@ -1971,7 +1981,7 @@ dependencies = [
  "crossbeam-epoch",
  "crossbeam-utils",
  "hashbrown 0.16.1",
- "metrics",
+ "metrics 0.24.6",
  "quanta",
  "rand 0.9.5",
  "rand_xoshiro",
@@ -3861,7 +3871,7 @@ dependencies = [
  "axum",
  "axum-prometheus",
  "clap",
- "metrics",
+ "metrics 0.25.1",
  "once_cell",
  "rand 0.10.4",
  "rand_core 0.9.3",
@@ -3905,7 +3915,7 @@ name = "vym-fyi-server-redirect"
 version = "2.0.2"
 dependencies = [
  "axum",
- "metrics",
+ "metrics 0.25.1",
  "mimalloc",
  "serde",
  "sqlx",
