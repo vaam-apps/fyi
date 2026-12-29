@@ -18,7 +18,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "tracing", "ne
 thiserror = "2"
 axum = { version = "0.8", features = ["json"] }
 axum-prometheus = "0.10"
-metrics = "0.24"
+metrics = "0.25"
 
 
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2", "gzip", "brotli", "deflate"] }
