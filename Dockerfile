@@ -13,6 +13,10 @@ FROM base as builder
 
 ARG TARGETARCH
 
+# `cargo auditable` stores the list of crates in each binary. Without it the image's SBOM and the Trivy scan see only the base
+# image's packages and none of ours.
+RUN cargo install --locked cargo-auditable@0.7.7
+
 # Install toolchain and dependencies for static musl builds with vendored OpenSSL
 RUN \
   --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -60,7 +64,7 @@ RUN \
       exit 1; \
       ;; \
   esac; \
-  cargo build --profile prod --locked \
+  cargo auditable build --profile prod --locked \
     --target "${RUST_TARGET}" \
     -p vym-fyi-server-crud \
     -p vym-fyi-server-redirect \
