@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.5
 
-FROM rust:1 as base
+# The Debian release is named because the package versions below belong to it.
+FROM rust:1-trixie as base
 
 LABEL maintainer="adorsys Cameroon"
 
@@ -23,10 +24,10 @@ RUN \
   --mount=type=cache,target=/var/lib/apt,sharing=locked \
   apt-get update && \
   apt-get install -y --no-install-recommends \
-    musl-tools \
-    build-essential \
-    pkg-config \
-    perl \
+    'musl-tools=1.2.*' \
+    'build-essential=12.*' \
+    'pkg-config=1.8.*' \
+    'perl=5.40.*' \
   && rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
 
 RUN \
