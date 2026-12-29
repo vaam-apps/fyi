@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/vaam-apps/fyi/compare/v2.0.2...v2.0.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* sign the images and take the versions without known vulnerabilities ([#225](https://github.com/vaam-apps/fyi/issues/225)) ([d521f59](https://github.com/vaam-apps/fyi/commit/d521f5945b8ce4d7e767cb3ddac5a223773faf7d))
+
 ## [2.0.2](https://github.com/vaam-apps/fyi/compare/v2.0.1...v2.0.2) (2026-12-05)
 
 
