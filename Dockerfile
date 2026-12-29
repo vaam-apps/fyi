@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.5
 
-FROM rust:1 as base
+# The Debian release is named because the package versions below belong to it.
+FROM rust:1-trixie as base
 
 LABEL maintainer="adorsys Cameroon"
 
@@ -13,16 +14,20 @@ FROM base as builder
 
 ARG TARGETARCH
 
+# `cargo auditable` stores the list of crates in each binary. Without it the image's SBOM and the Trivy scan see only the base
+# image's packages and none of ours.
+RUN cargo install --locked cargo-auditable@0.7.7
+
 # Install toolchain and dependencies for static musl builds with vendored OpenSSL
 RUN \
   --mount=type=cache,target=/var/cache/apt,sharing=locked \
   --mount=type=cache,target=/var/lib/apt,sharing=locked \
   apt-get update && \
   apt-get install -y --no-install-recommends \
-    musl-tools \
-    build-essential \
-    pkg-config \
-    perl \
+    'musl-tools=1.2.*' \
+    'build-essential=12.*' \
+    'pkg-config=1.8.*' \
+    'perl=5.40.*' \
   && rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
 
 RUN \
@@ -60,7 +65,7 @@ RUN \
       exit 1; \
       ;; \
   esac; \
-  cargo build --profile prod --locked \
+  cargo auditable build --profile prod --locked \
     --target "${RUST_TARGET}" \
     -p vym-fyi-server-crud \
     -p vym-fyi-server-redirect \
